@@ -22,7 +22,7 @@ A comprehensive Phoenix LiveView component library with shadcn/ui-inspired styli
 ### 🚀 Priority Components (Next Sprint)
 
 #### Form Components
-- [ ] **Button** - Primary, secondary, outline, ghost, and destructive variants
+- [x] **Button** - Primary, secondary, outline, ghost, and destructive variants
 - [ ] **Input** - Text, email, password, number inputs with validation states
 - [ ] **Textarea** - Resizable textarea with character limits
 - [ ] **Select** - Custom select dropdown with search functionality
@@ -61,7 +61,7 @@ A comprehensive Phoenix LiveView component library with shadcn/ui-inspired styli
 
 #### Data Display
 - [ ] **Table** - Data tables with sorting and filtering
-- [ ] **Badge** - Status badges and labels
+- [x] **Badge** - Status badges and labels
 - [ ] **Avatar** - User profile images with fallbacks
 - [ ] **Calendar** - Date picker and calendar views
 
