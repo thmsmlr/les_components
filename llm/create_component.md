@@ -6,3 +6,6 @@ When creating a new component, I want to follow these steps:
 
 All components should be designed with a sensible API for liveview, leveraging slots, phx-* tailwind variants, and other liveview features if applicable.
 All components should aesthetically be modeled after shadcn/ui.
+
+
+Once you've created the component, inspect the rendering of the component by looking at getBoundingClientRect and getComputedStyle to ensure the component is rendered correctly
