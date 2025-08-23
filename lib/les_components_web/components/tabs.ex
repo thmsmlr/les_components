@@ -78,11 +78,11 @@ defmodule LesComponentsWeb.Components.Tabs do
         aria-labelledby={@id <> "-label"}
         class="inline-flex h-10 items-center justify-center rounded-md bg-gray-100 p-1 text-gray-600"
       >
-        {render_slot(@tab_list)}
+        {render_slot(@tab_list, %{tabs_id: @id})}
       </div>
 
       <div class="mt-2">
-        {render_slot(@inner_block)}
+        {render_slot(@inner_block, %{tabs_id: @id})}
       </div>
     </div>
 

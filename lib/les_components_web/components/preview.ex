@@ -76,40 +76,47 @@ defmodule LesComponentsWeb.Components.Preview do
 
       # Then use it in your template
       <.preview id="my-card" example={@card_example} counter={@counter} name="Phoenix" />
+      
+      # Or let it auto-generate an ID based on source code hash
+      <.preview example={@card_example} counter={@counter} name="Phoenix" />
 
   ## Attributes
 
-  - `id`: Unique identifier for the tabs component
+  - `id`: Optional unique identifier for the tabs component. If not provided, will be auto-generated from source code hash
   - `example`: Map returned by `compile_component/1` containing source and compiled module
   - All other attributes are passed to the compiled component as assigns
   """
-  attr :id, :string, required: true
+  attr :id, :string, default: nil
   attr :example, :map, required: true
   attr :rest, :global
 
   def preview(assigns) do
+    # Generate ID from source code hash if not provided
+    id = assigns.id || generate_id_from_source(assigns.example.source)
+    assigns = assign(assigns, :computed_id, id)
+
     component_assigns =
       assigns
-      |> Map.drop([:id, :example, :__given__, :__changed__])
+      |> Map.drop([:id, :example, :computed_id, :__given__, :__changed__])
       |> Map.merge(Map.get(assigns, :rest, %{}))
 
     rendered_component = assigns.example.mod.render(component_assigns)
     assigns = assign(assigns, :rendered_component, rendered_component)
 
     ~H"""
-    <.tabs id={@id <> "-tabs"} default_tab="preview">
-      <:tab_list>
-        <.tab_trigger tab="preview">Preview</.tab_trigger>
-        <.tab_trigger tab="code">Code</.tab_trigger>
+    <.tabs id={@computed_id <> "-tabs"} default_tab="preview">
+      <:tab_list :let={%{tabs_id: tabs_id}}>
+        <.tab_trigger tab="preview" tabs_id={tabs_id}>Preview</.tab_trigger>
+        <.tab_trigger tab="code" tabs_id={tabs_id}>Code</.tab_trigger>
       </:tab_list>
 
-      <.tab_content tab="preview">
+      <.tab_content tab="preview" tabs_id={@computed_id <> "-tabs"}>
         <div class="border border-gray-300 rounded-md p-4 min-h-48 bg-white">
           {@rendered_component}
         </div>
       </.tab_content>
 
-      <.tab_content tab="code">
+      <.tab_content tab="code" tabs_id={@computed_id <> "-tabs"}>
         <div class="border border-gray-300 rounded-md overflow-hidden">
           <div class="bg-gray-50 px-3 py-2 border-b border-gray-200 text-sm text-gray-600">
             HEEx Template Code
@@ -119,5 +126,11 @@ defmodule LesComponentsWeb.Components.Preview do
       </.tab_content>
     </.tabs>
     """
+  end
+
+  # Generate a unique ID based on source code hash
+  defp generate_id_from_source(source) do
+    hash = :crypto.hash(:md5, source) |> Base.encode16(case: :lower) |> String.slice(0, 8)
+    "preview-#{hash}"
   end
 end
