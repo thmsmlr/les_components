@@ -19,6 +19,7 @@ defmodule LesComponentsWeb.Router do
 
     live "/", HomeLive
     live "/docs/components/accordion", Docs.Components.AccordionLive
+    live "/docs/components/alert", Docs.Components.AlertLive
     live "/docs/components/avatar", Docs.Components.AvatarLive
     live "/docs/components/badge", Docs.Components.BadgeLive
     live "/docs/components/breadcrumb", Docs.Components.BreadcrumbLive

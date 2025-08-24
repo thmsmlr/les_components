@@ -182,7 +182,7 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
 
         <div class="space-y-12">
           <.preview id="basic-example" example={@basic_example} />
-
+          
     <!-- Installation Section -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Installation</h2>
@@ -196,7 +196,7 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
               </div>
             </div>
           </section>
-
+          
     <!-- Share Example -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Share Example</h2>
@@ -205,7 +205,7 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
             </p>
             <.preview id="share-example" example={@share_example} />
           </section>
-
+          
     <!-- Placements -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Placements</h2>
@@ -214,7 +214,7 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
             </p>
             <.preview id="placements-preview" example={@placements_example} />
           </section>
-
+          
     <!-- Rich Content -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Rich Content</h2>
