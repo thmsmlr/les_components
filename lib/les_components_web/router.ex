@@ -26,6 +26,7 @@ defmodule LesComponentsWeb.Router do
     live "/docs/components/card", Docs.Components.CardLive
     live "/docs/components/dialog", Docs.Components.DialogLive
     live "/docs/components/dropdown", Docs.Components.DropdownLive
+    live "/docs/components/loading", Docs.Components.LoadingLive
     live "/docs/components/popover", Docs.Components.PopoverLive
     live "/docs/components/separator", Docs.Components.SeparatorLive
     live "/docs/components/tabs", Docs.Components.TabsLive
