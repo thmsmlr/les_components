@@ -1,0 +1,95 @@
+defmodule LesComponentsWeb.Components.Accordion do
+  use Phoenix.Component
+
+  @doc """
+  Renders an accordion component with shadcn/ui styling.
+
+  This component uses native HTML5 details/summary elements for accessibility.
+  Uses only Tailwind CSS classes - no custom CSS or JavaScript required.
+
+  ## Examples
+
+      # Basic accordion
+      <.accordion id="basic-accordion">
+        <.accordion_item value="item-1">
+          <:trigger>Is it accessible?</:trigger>
+          Yes. It adheres to the WAI-ARIA design pattern.
+        </.accordion_item>
+
+        <.accordion_item value="item-2">
+          <:trigger>Is it styled?</:trigger>
+          Yes. It comes with default styles that matches the shadcn/ui design.
+        </.accordion_item>
+      </.accordion>
+
+  """
+  attr :id, :string, required: true, doc: "Unique identifier for the accordion"
+  attr :class, :string, default: "", doc: "Additional CSS classes"
+  attr :rest, :global, doc: "Additional HTML attributes"
+
+  slot :inner_block, required: true, doc: "Accordion items"
+
+  def accordion(assigns) do
+    ~H"""
+    <div id={@id} class={["accordion", @class]} {@rest}>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  @doc """
+  Renders an accordion item container.
+
+  Uses HTML5 details/summary for native accessibility and functionality.
+
+  ## Examples
+
+      <.accordion_item value="unique-item-id">
+        <:trigger>Click to expand</:trigger>
+        Hidden content here
+      </.accordion_item>
+
+      <.accordion_item value="item-2" open={true}>
+        <:trigger>This starts open</:trigger>
+        Content visible by default
+      </.accordion_item>
+
+  """
+  attr :value, :string, required: true, doc: "Unique identifier for this item"
+  attr :open, :boolean, default: false, doc: "Whether this item starts open"
+  attr :class, :string, default: "", doc: "Additional CSS classes"
+  attr :rest, :global, doc: "Additional HTML attributes"
+
+  slot :trigger, required: true, doc: "Trigger content that shows the title/question"
+  slot :inner_block, required: true, doc: "Content to show/hide"
+
+  def accordion_item(assigns) do
+    ~H"""
+    <details
+      class={[
+        "border-b border-gray-200 dark:border-gray-700 group",
+        @class
+      ]}
+      data-accordion-item
+      data-value={@value}
+      open={@open}
+      {@rest}
+    >
+      <summary
+        class="flex w-full items-center justify-between py-4 font-medium text-left transition-all cursor-pointer list-none hover:underline focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 [&::-webkit-details-marker]:hidden"
+        data-accordion-trigger
+      >
+        <span class="text-sm">{render_slot(@trigger)}</span>
+        <span
+          class="hero-chevron-down h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
+          aria-hidden="true"
+        >
+        </span>
+      </summary>
+      <div class="pb-4 pt-0">
+        {render_slot(@inner_block)}
+      </div>
+    </details>
+    """
+  end
+end

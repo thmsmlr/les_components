@@ -18,6 +18,7 @@ defmodule LesComponentsWeb.Router do
     pipe_through :browser
 
     live "/", HomeLive
+    live "/docs/components/accordion", Docs.Components.AccordionLive
     live "/docs/components/avatar", Docs.Components.AvatarLive
     live "/docs/components/badge", Docs.Components.BadgeLive
     live "/docs/components/breadcrumb", Docs.Components.BreadcrumbLive
@@ -25,6 +26,7 @@ defmodule LesComponentsWeb.Router do
     live "/docs/components/card", Docs.Components.CardLive
     live "/docs/components/dialog", Docs.Components.DialogLive
     live "/docs/components/dropdown", Docs.Components.DropdownLive
+    live "/docs/components/popover", Docs.Components.PopoverLive
     live "/docs/components/tabs", Docs.Components.TabsLive
   end
 
