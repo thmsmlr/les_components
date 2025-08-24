@@ -10,3 +10,6 @@ All components should aesthetically be modeled after shadcn/ui.
 
 Once you've created the component, inspect the rendering of the component by looking at getBoundingClientRect and getComputedStyle to ensure the component is rendered correctly
 Prefer using slots when designing the API for the component over many function components when possible.
+
+
+When creating the documentation page, use other components in the examples when necessary instead of coding them out manually.
