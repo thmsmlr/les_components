@@ -2,10 +2,19 @@ defmodule LesComponentsWeb.Components.Dropdown do
   use Phoenix.Component
 
   @doc """
-  Renders a dropdown menu component using the modern Popover API with position-area.
+  Renders a dropdown menu component using the modern Popover API with automatic ID management.
 
-  This component uses the Popover API with CSS position-area for automatic positioning.
-  Menu items automatically dismiss the dropdown via JavaScript when clicked.
+  This component eliminates the need for manual ID management by using a co-located
+  JavaScript hook to automatically generate IDs and connect triggers to content.
+
+  ## Features
+  - Auto-generated stable IDs (no need to provide IDs manually)
+  - Modern Popover API with CSS position-area for automatic positioning
+  - Automatic trigger-content connection via JavaScript hook
+  - Menu items automatically dismiss the dropdown when clicked
+  - Full keyboard navigation support with arrow keys
+  - Proper accessibility attributes
+  - Smooth animations and transitions
 
   ## Browser Support
 
@@ -15,9 +24,9 @@ defmodule LesComponentsWeb.Components.Dropdown do
   ## Examples
 
       # With trigger slot (custom button)
-      <.dropdown id="user-menu">
-        <:trigger :let={attrs}>
-          <button class="btn" {@attrs}>Menu</button>
+      <.dropdown>
+        <:trigger>
+          <button class="btn">Menu</button>
         </:trigger>
         <.dropdown_item href="/profile">Profile</.dropdown_item>
         <.dropdown_item phx-click="settings">Settings</.dropdown_item>
@@ -26,13 +35,13 @@ defmodule LesComponentsWeb.Components.Dropdown do
       </.dropdown>
 
       # With label attribute (default button)
-      <.dropdown id="simple-menu" label="Options">
+      <.dropdown label="Options">
         <.dropdown_item>Edit</.dropdown_item>
         <.dropdown_item>Delete</.dropdown_item>
       </.dropdown>
 
   """
-  attr :id, :string, required: true
+  attr :id, :string, default: "", doc: "Optional ID for the hook container"
   attr :label, :string, default: nil
   attr :class, :string, default: ""
   attr :rest, :global
@@ -41,24 +50,17 @@ defmodule LesComponentsWeb.Components.Dropdown do
   slot :inner_block, required: true
 
   def dropdown(assigns) do
-    menu_id = assigns.id <> "-menu"
+    # Generate container ID for the hook
+    container_id =
+      if assigns.id != "", do: assigns.id, else: "dropdown-#{System.unique_integer()}"
 
-    # Build the attributes that should be applied to the trigger element
-    trigger_attrs = %{
-      "popovertarget" => menu_id,
-      "popovertargetaction" => "toggle",
-      "aria-haspopup" => "menu",
-      "aria-expanded" => "false"
-    }
-
-    assigns = assign(assigns, menu_id: menu_id, attrs: trigger_attrs)
+    assigns = assign(assigns, :container_id, container_id)
 
     ~H"""
-    <div class={["relative inline-block", @class]} {@rest}>
-      <div data-dropdown-trigger>
+    <div id={@container_id} phx-hook=".DropdownHook" class={["relative inline-block", @class]} {@rest}>
+      <div data-trigger>
         <button
           :if={@label && @trigger == []}
-          {@attrs}
           class="inline-flex justify-center items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
           {@label}
@@ -75,24 +77,77 @@ defmodule LesComponentsWeb.Components.Dropdown do
             />
           </svg>
         </button>
-        {render_slot(@trigger, @attrs)}
+        {render_slot(@trigger)}
       </div>
 
       <div
-        id={@menu_id}
+        data-content
         popover="auto"
         role="menu"
         tabindex="-1"
-        class="rounded-xl bg-white shadow-xl ring-1 ring-black/5 p-1 focus:outline-none"
-        style="position-area: bottom center; inset-area: bottom center; margin-top: 0.5rem; width: max-content; border: 0; padding: 0; background: transparent;"
+        id={@container_id <> "-menu"}
+        class={
+          [
+            "rounded-xl bg-white shadow-xl ring-1 ring-black/5 p-1 focus:outline-none",
+            # Simple animation classes that should work
+            "opacity-0 scale-95",
+            "transition-all [transition-behavior:allow-discrete] duration-200",
+            "[&:is([open],:popover-open)]:opacity-100",
+            "[&:is([open],:popover-open)]:scale-100",
+            "[@starting-style]:[&:is([open],:popover-open)]:opacity-0",
+            "[@starting-style]:[&:is([open],:popover-open)]:scale-95",
+            # Ensure proper layering
+            "z-50"
+          ]
+        }
+        style="position-area: bottom center; inset-area: bottom center; margin-top: 0.5rem; width: max-content;"
         data-dropdown-menu
         phx-hook=".DropdownMenu"
       >
-        <div class="rounded-xl bg-white shadow-xl ring-1 ring-black/5 p-1" data-dismiss>
+        <div class="p-1" data-dismiss>
           {render_slot(@inner_block)}
         </div>
       </div>
     </div>
+
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".DropdownHook">
+      export default {
+        mounted() {
+          this.setupDropdown()
+        },
+
+        updated() {
+          this.setupDropdown()
+        },
+
+        setupDropdown() {
+          const triggerContainer = this.el.querySelector('[data-trigger]')
+          const content = this.el.querySelector('[data-content]')
+
+          if (!triggerContainer || !content) return
+
+          // Generate dropdown ID if not set
+          if (!content.id) {
+            content.id = `dropdown-${this.el.id}-${Date.now()}`
+          }
+
+          // Find the actual trigger element
+          const trigger = triggerContainer.querySelector('button, [role="button"], a, [tabindex]') || triggerContainer.firstElementChild
+
+          if (trigger && !trigger.hasAttribute('popovertarget')) {
+            trigger.setAttribute('popovertarget', content.id)
+            trigger.setAttribute('popovertargetaction', 'toggle')
+            trigger.setAttribute('aria-haspopup', 'menu')
+            trigger.setAttribute('aria-expanded', 'false')
+            console.log(`DropdownHook: Connected trigger to dropdown "${content.id}"`)
+          }
+        },
+
+        destroyed() {
+          // Cleanup handled by browser
+        }
+      }
+    </script>
 
     <script :type={Phoenix.LiveView.ColocatedHook} name=".DropdownMenu">
       export default {

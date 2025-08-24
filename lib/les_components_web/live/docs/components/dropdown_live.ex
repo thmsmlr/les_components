@@ -16,7 +16,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
                         </div>
                       <% end %>
 
-                      <.dropdown id="demo" label="Open menu">
+                      <.dropdown label="Open menu">
                         <.dropdown_item phx-click="item_selected" phx-value-item="Profile">
                           Profile
                         </.dropdown_item>
@@ -42,7 +42,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
 
   @simple_example compile_component(
                     """
-                      <.dropdown id="simple-menu" label="Options">
+                      <.dropdown label="Options">
                         <.dropdown_item>Edit</.dropdown_item>
                         <.dropdown_item>Delete</.dropdown_item>
                         <.dropdown_separator />
@@ -54,10 +54,9 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
 
   @custom_trigger_example compile_component(
                             """
-                              <.dropdown id="user-menu">
-                                <:trigger :let={attrs}>
+                              <.dropdown>
+                                <:trigger>
                                   <button
-                                    {attrs}
                                     class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                                   >
                                     User Menu
@@ -74,7 +73,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
 
   @event_handlers_example compile_component(
                             """
-                              <.dropdown id="actions-menu" label="Actions">
+                              <.dropdown label="Actions">
                                 <.dropdown_item phx-click="edit" phx-value-id="123">
                                   Edit
                                 </.dropdown_item>
@@ -88,7 +87,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
 
   @links_example compile_component(
                    """
-                     <.dropdown id="nav-menu" label="Navigation">
+                     <.dropdown label="Navigation">
                        <.dropdown_item href="/profile">Profile</.dropdown_item>
                        <.dropdown_item href="/settings">Settings</.dropdown_item>
                        <.dropdown_separator />
@@ -100,7 +99,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
 
   @disabled_example compile_component(
                       """
-                        <.dropdown id="options-menu" label="Options">
+                        <.dropdown label="Options">
                           <.dropdown_item>Available Action</.dropdown_item>
                           <.dropdown_item disabled>Disabled Action</.dropdown_item>
                         </.dropdown>
@@ -132,7 +131,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
         <div class="space-y-2">
           <h1 class="text-3xl font-bold tracking-tight">Dropdown</h1>
           <p class="text-lg text-muted-foreground">
-            Displays a menu to the user — such as a set of actions or functions — triggered by a button.
+            Displays a menu to the user — such as a set of actions or functions — triggered by a button. Uses automatic ID management and trigger connection.
           </p>
         </div>
         
@@ -157,8 +156,8 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
 
             <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <p class="text-sm text-blue-800">
-                <strong>Modern Browser API:</strong>
-                This component uses the native Popover API with position-area for automatic positioning. Supported in all modern browsers.
+                <strong>Auto-ID Management:</strong>
+                This component automatically generates IDs and connects triggers to content using JavaScript hooks. No manual ID management required!
               </p>
             </div>
           </div>
@@ -183,15 +182,14 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
             <h3 class="text-xl font-medium">Custom Trigger Button</h3>
             <p class="text-sm text-gray-600">
               Use the <code class="bg-gray-100 px-1 rounded">:trigger</code>
-              slot for full control over the button appearance.
+              slot for full control over the button appearance. No need to pass attributes!
             </p>
             <.preview id="custom-trigger" example={@custom_trigger_example} />
 
-            <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
-              <p class="text-sm text-amber-800">
-                <strong>Important:</strong>
-                Always use <code class="bg-amber-100 px-1 rounded">&#123;attrs&#125;</code>
-                on your trigger element to automatically apply the required popover attributes.
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+              <p class="text-sm text-green-800">
+                <strong>Simplified API:</strong>
+                The trigger connection is handled automatically. Just define your custom button without worrying about popover attributes.
               </p>
             </div>
           </div>
@@ -236,8 +234,10 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
                   <tr>
                     <td class="px-4 py-3 font-mono text-sm">id</td>
                     <td class="px-4 py-3 text-gray-600">string</td>
-                    <td class="px-4 py-3 text-red-600">required</td>
-                    <td class="px-4 py-3 text-gray-600">Unique identifier for the dropdown</td>
+                    <td class="px-4 py-3 text-gray-600">""</td>
+                    <td class="px-4 py-3 text-gray-600">
+                      Optional ID for the hook container (auto-generated if not provided)
+                    </td>
                   </tr>
                   <tr class="bg-gray-50">
                     <td class="px-4 py-3 font-mono text-sm">label</td>
@@ -257,6 +257,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
           <div class="prose max-w-none text-gray-600">
             <ul class="space-y-2">
               <li>• Uses native Popover API for proper focus management</li>
+              <li>• Automatic ID generation and trigger connection</li>
               <li>• Automatic click-outside-to-close behavior</li>
               <li>• Escape key support built-in</li>
               <li>• Semantic roles (menu, menuitem, separator)</li>
