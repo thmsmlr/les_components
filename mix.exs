@@ -64,7 +64,10 @@ defmodule LesComponents.MixProject do
       {:gettext, "~> 0.26"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:makeup_elixir, "~> 1.0"},
+      {:makeup_eex, "~> 2.0"},
+      {:makeup_html, ">= 0.0.0"}
     ]
   end
 

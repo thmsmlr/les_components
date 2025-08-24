@@ -3,6 +3,21 @@ defmodule LesComponentsWeb.Components.Preview do
 
   import LesComponentsWeb.Components.Tabs
 
+  # Helper function to format Elixir code with syntax highlighting
+  defp highlight_elixir_code(source) do
+    try do
+      # Use the EEx lexer for HEEx templates since they contain HTML and EEx syntax
+      highlighted = Makeup.highlight(source)
+      # Extract content from <pre><code>...</code></pre> wrapper
+      case Regex.run(~r/<code>(.*?)<\/code>/s, highlighted) do
+        [_, content] -> {:safe, content}
+        nil -> source
+      end
+    rescue
+      _ -> source
+    end
+  end
+
   @doc """
   Compile-time function that creates a map with both source and compiled module.
 
@@ -76,7 +91,7 @@ defmodule LesComponentsWeb.Components.Preview do
 
       # Then use it in your template
       <.preview id="my-card" example={@card_example} counter={@counter} name="Phoenix" />
-      
+
       # Or let it auto-generate an ID based on source code hash
       <.preview example={@card_example} counter={@counter} name="Phoenix" />
 
@@ -121,7 +136,7 @@ defmodule LesComponentsWeb.Components.Preview do
           <div class="bg-gray-50 px-3 py-2 border-b border-gray-200 text-sm text-gray-600">
             HEEx Template Code
           </div>
-          <pre class="bg-gray-900 text-gray-100 p-4 overflow-x-auto text-sm"><code phx-no-curly-interpolation><%= @example.source %></code></pre>
+          <pre class="bg-gray-900 text-gray-100 p-4 overflow-x-auto text-sm highlight"><code>{highlight_elixir_code(@example.source)}</code></pre>
         </div>
       </.tab_content>
     </.tabs>
