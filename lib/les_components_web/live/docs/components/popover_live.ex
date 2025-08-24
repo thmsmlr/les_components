@@ -23,29 +23,29 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
                           <!-- Top row -->
                           <div>
                             <.button variant="outline" popovertarget="top-left-popover">Top Left</.button>
-                            <.popover id="top-left-popover" placement="top left" arrow>
-                              <p class="text-sm">Popover positioned on top left with arrow.</p>
+                            <.popover id="top-left-popover" placement="top left">
+                              <p class="text-sm">Popover positioned on top left.</p>
                             </.popover>
                           </div>
 
                           <div>
                             <.button variant="outline" popovertarget="top-popover">Top</.button>
-                            <.popover id="top-popover" placement="top" arrow>
-                              <p class="text-sm">Popover positioned on top with arrow.</p>
+                            <.popover id="top-popover" placement="top">
+                              <p class="text-sm">Popover positioned on top.</p>
                             </.popover>
                           </div>
 
                           <div>
                             <.button variant="outline" popovertarget="top-right-popover">Top Right</.button>
-                            <.popover id="top-right-popover" placement="top right" arrow>
-                              <p class="text-sm">Popover positioned on top right with arrow.</p>
+                            <.popover id="top-right-popover" placement="top right">
+                              <p class="text-sm">Popover positioned on top right.</p>
                             </.popover>
                           </div>
 
                           <!-- Middle row -->
                           <div>
                             <.button variant="outline" popovertarget="left-popover">Center Left</.button>
-                            <.popover id="left-popover" placement="center left" arrow>
+                            <.popover id="left-popover" placement="center left">
                               <p class="text-sm">Popover positioned on the left.</p>
                             </.popover>
                           </div>
@@ -56,7 +56,7 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
 
                           <div>
                             <.button variant="outline" popovertarget="right-popover">Center Right</.button>
-                            <.popover id="right-popover" placement="center right" arrow>
+                            <.popover id="right-popover" placement="center right">
                               <p class="text-sm">Popover positioned on the right.</p>
                             </.popover>
                           </div>
@@ -64,22 +64,22 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
                           <!-- Bottom row -->
                           <div>
                             <.button variant="outline" popovertarget="bottom-left-popover">Bottom Left</.button>
-                            <.popover id="bottom-left-popover" placement="bottom left" arrow>
-                              <p class="text-sm">Popover positioned on bottom left with arrow.</p>
+                            <.popover id="bottom-left-popover" placement="bottom left">
+                              <p class="text-sm">Popover positioned on bottom left.</p>
                             </.popover>
                           </div>
 
                           <div>
                             <.button variant="outline" popovertarget="bottom-popover">Bottom</.button>
-                            <.popover id="bottom-popover" placement="bottom" arrow>
+                            <.popover id="bottom-popover" placement="bottom">
                               <p class="text-sm">Popover positioned on bottom.</p>
                             </.popover>
                           </div>
 
                           <div>
                             <.button variant="outline" popovertarget="bottom-right-popover">Bottom Right</.button>
-                            <.popover id="bottom-right-popover" placement="bottom right" arrow>
-                              <p class="text-sm">Popover positioned on bottom right with arrow.</p>
+                            <.popover id="bottom-right-popover" placement="bottom right">
+                              <p class="text-sm">Popover positioned on bottom right.</p>
                             </.popover>
                           </div>
                         </div>

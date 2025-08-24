@@ -10,7 +10,6 @@ defmodule LesComponentsWeb.Components.Popover do
   ## Features
   - Native HTML popover API for automatic positioning and focus management
   - Multiple placement options using modern CSS position-area (top, right, bottom, left)
-  - Optional arrow indicators
   - Automatic light dismissal (clicking outside closes the popover)
   - Full keyboard navigation support
   - Proper accessibility attributes
@@ -24,12 +23,12 @@ defmodule LesComponentsWeb.Components.Popover do
         <p class="text-sm">This is a basic popover content.</p>
       </.popover>
 
-      # Popover with arrow and custom placement
+      # Popover with custom placement
       <.button popovertarget="top-popover">Top Popover</.button>
-      <.popover id="top-popover" placement="top" arrow>
+      <.popover id="top-popover" placement="top">
         <div class="space-y-2">
           <h3 class="font-semibold">Popover Title</h3>
-          <p class="text-sm text-gray-600">Content with an arrow indicator.</p>
+          <p class="text-sm text-gray-600">Popover with top placement.</p>
         </div>
       </.popover>
 
@@ -51,7 +50,7 @@ defmodule LesComponentsWeb.Components.Popover do
   """
   attr :id, :string, required: true, doc: "Unique identifier for the popover"
   attr :placement, :string, default: "bottom", values: ~w(top right bottom left)
-  attr :arrow, :boolean, default: false, doc: "Show arrow indicator"
+
   attr :class, :string, default: "", doc: "Additional CSS classes for the popover"
 
   attr :rest, :global, doc: "Additional HTML attributes for the popover element"
@@ -63,22 +62,17 @@ defmodule LesComponentsWeb.Components.Popover do
     <div
       id={@id}
       popover="auto"
-      class={popover_classes(@placement, @arrow, @class)}
+      class={popover_classes(@placement, @class)}
       style={"position-area: #{@placement};"}
       {@rest}
     >
-      <%= if @arrow do %>
-        <div class={arrow_classes(@placement)}></div>
-      <% end %>
-      <div class={content_classes(@arrow)}>
-        {render_slot(@inner_block)}
-      </div>
+      {render_slot(@inner_block)}
     </div>
     """
   end
 
   # Base popover classes following shadcn/ui design system
-  defp popover_classes(placement, arrow, custom_class) do
+  defp popover_classes(_placement, custom_class) do
     base_classes = [
       # Base styling
       "border border-gray-200 bg-white rounded-md shadow-lg",
@@ -105,52 +99,5 @@ defmodule LesComponentsWeb.Components.Popover do
     |> Enum.reject(&is_nil/1)
   end
 
-  # Arrow positioning and styling
-  defp arrow_classes(placement) do
-    base_arrow_classes = [
-      "absolute w-3 h-3 bg-white border-gray-200",
-      "dark:bg-gray-950 dark:border-gray-800",
-      "rotate-45"
-    ]
 
-    [base_arrow_classes]
-  end
-
-  # Content wrapper classes when arrow is present
-  defp content_classes(arrow) do
-    if arrow, do: "relative z-10", else: ""
-  end
-
-  @doc """
-  Renders a simple tooltip using the popover component.
-
-  This is a convenience component for simple text tooltips.
-
-  ## Examples
-
-      <.tooltip text="This is a tooltip">
-        <.button variant="outline">Hover me</.button>
-      </.tooltip>
-
-      <.tooltip text="Tooltip on the right" placement="right">
-        <span class="underline cursor-help">Hover for info</span>
-      </.tooltip>
-
-  """
-  attr :text, :string, required: true, doc: "Tooltip text content"
-  attr :placement, :string, default: "top", values: ~w(top right bottom left)
-  attr :id, :string, default: nil, doc: "Optional custom ID, auto-generated if not provided"
-
-  slot :inner_block, required: true, doc: "Element that triggers the tooltip"
-
-  def tooltip(assigns) do
-    id = assigns[:id] || "tooltip-#{:rand.uniform(100_000)}"
-    assigns = Map.put(assigns, :id, id)
-
-    ~H"""
-    <.popover id={@id} placement={@placement} arrow class="max-w-xs">
-      <p class="text-sm">{@text}</p>
-    </.popover>
-    """
-  end
 end
