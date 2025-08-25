@@ -46,11 +46,17 @@ config :les_components, LesComponentsWeb.Endpoint,
 config :les_components, LesComponentsWeb.Endpoint,
   live_reload: [
     web_console_logger: true,
+    notify: [
+      live_view: [
+        ~r"lib/les_components_web/(?:controllers|live|components|router)/?.*\.(ex|heex)$"
+      ]
+    ],
     patterns: [
       ~r"priv/static/(?!uploads/).*(js|css|png|jpeg|jpg|gif|svg)$",
       ~r"priv/gettext/.*(po)$",
       ~r"lib/les_components_web/(?:controllers|live|components|router)/?.*\.(ex|heex)$"
-    ]
+    ],
+
   ]
 
 # Enable dev routes for dashboard and mailbox

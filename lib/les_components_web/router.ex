@@ -19,6 +19,7 @@ defmodule LesComponentsWeb.Router do
 
     live "/", HomeLive
     live "/docs/components/accordion", Docs.Components.AccordionLive
+    live "/docs/components/alert", Docs.Components.AlertLive
     live "/docs/components/avatar", Docs.Components.AvatarLive
     live "/docs/components/badge", Docs.Components.BadgeLive
     live "/docs/components/breadcrumb", Docs.Components.BreadcrumbLive
@@ -27,6 +28,7 @@ defmodule LesComponentsWeb.Router do
     live "/docs/components/dialog", Docs.Components.DialogLive
     live "/docs/components/dropdown", Docs.Components.DropdownLive
     live "/docs/components/loading", Docs.Components.LoadingLive
+    live "/docs/components/input", Docs.Components.InputLive
     live "/docs/components/popover", Docs.Components.PopoverLive
     live "/docs/components/separator", Docs.Components.SeparatorLive
     live "/docs/components/tabs", Docs.Components.TabsLive

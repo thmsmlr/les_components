@@ -45,7 +45,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
                           <.button disabled>Disabled</.button>
                         </div>
                       </div>
-                      
+
                       <div>
                         <h4 class="text-sm font-medium text-gray-700 mb-3">Manual Loading (Controlled)</h4>
                         <div class="flex gap-4 flex-wrap items-center">
@@ -54,7 +54,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
                           <.button loading={true} loading_text="Saving...">Custom Text</.button>
                         </div>
                       </div>
-                      
+
                       <div>
                         <h4 class="text-sm font-medium text-gray-700 mb-3">Enhanced phx-click-loading</h4>
                         <div class="flex gap-4 flex-wrap items-center">
@@ -69,7 +69,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
                           </.button>
                         </div>
                       </div>
-                      
+
                       <div>
                         <h4 class="text-sm font-medium text-gray-700 mb-3">Advanced phx-click-loading (Manual CSS)</h4>
                         <div class="flex gap-4 flex-wrap items-center">
@@ -180,8 +180,8 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
                                  <.button variant="outline">New</.button>
                                  <.button variant="outline">Save</.button>
                                  <.dropdown id="actions-dropdown" class="inline-flex">
-                                   <:trigger :let={attrs}>
-                                     <.button variant="outline" {attrs}>
+                                   <:trigger>
+                                     <.button variant="outline">
                                        Actions
                                        <svg class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -201,8 +201,8 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
                                <.button_group>
                                  <.button variant="default">Deploy Now</.button>
                                  <.dropdown id="deploy-options-dropdown" class="inline-flex">
-                                   <:trigger :let={attrs}>
-                                     <.button variant="default" size="icon" {attrs} aria-label="Deploy options">
+                                   <:trigger>
+                                     <.button variant="default" size="icon" aria-label="Deploy options">
                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                        </svg>
@@ -248,7 +248,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={nil}>
+    <Layouts.app flash={@flash}>
       <div class="max-w-6xl mx-auto px-4 py-8">
         <div class="mb-8">
           <h1 class="text-4xl font-bold text-gray-900 mb-4">Button</h1>
@@ -263,7 +263,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Basic Example</h2>
             <.preview id="basic-example" example={@simple_example} />
           </section>
-          
+
     <!-- Variants -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Variants</h2>
@@ -272,7 +272,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
             </p>
             <.preview id="variants-preview" example={@variants_example} />
           </section>
-          
+
     <!-- Sizes -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Sizes</h2>
@@ -281,7 +281,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
             </p>
             <.preview id="sizes-preview" example={@sizes_example} />
           </section>
-          
+
     <!-- States -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">States</h2>
@@ -290,7 +290,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
             </p>
             <.preview id="states-preview" example={@states_example} />
           </section>
-          
+
     <!-- Interactive -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Interactive Example</h2>
@@ -303,7 +303,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
               clicked_button={@clicked_button}
             />
           </section>
-          
+
     <!-- Button Groups -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Button Groups</h2>

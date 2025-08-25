@@ -231,7 +231,7 @@ defmodule LesComponentsWeb.Components.Button do
     base_classes = [
       # Base styling
       "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium",
-      "ring-offset-white transition-colors",
+      "ring-offset-white transition-colors gap-x-2",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
 
       # Disabled state (but not when loading, as loading has its own opacity)
