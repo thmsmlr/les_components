@@ -116,7 +116,7 @@ defmodule LesComponentsWeb.Components.Input do
       />
 
     <!-- Input group container following Flux UI pattern -->
-      <div class="group/root flex isolate">
+      <div class="group/root flex isolate rounded-lg shadow-xs">
         <!-- Outer prefix -->
         <div
           :for={prefix <- @outer_prefix}
@@ -199,7 +199,7 @@ defmodule LesComponentsWeb.Components.Input do
   defp input_container_classes(size, has_errors, disabled, has_outer_prefix, has_outer_suffix) do
     base = [
       "group relative flex items-center w-full cursor-text",
-      "bg-white text-gray-900 shadow-xs border border-gray-200",
+      "bg-white text-gray-900 border border-gray-200",
       "focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500",
       "transition-colors duration-200"
     ]
@@ -245,7 +245,7 @@ defmodule LesComponentsWeb.Components.Input do
   defp outer_prefix_classes("sm", has_errors) do
     [
       "flex items-center px-3 h-8 text-sm whitespace-nowrap",
-      "text-gray-700 bg-gray-50 border border-gray-200 border-r-0 rounded-l-lg shadow-xs",
+      "text-gray-700 bg-gray-50 border border-gray-200 border-r-0 rounded-l-lg ",
       has_errors && "border-red-300"
     ]
     |> Enum.filter(& &1)
@@ -254,7 +254,7 @@ defmodule LesComponentsWeb.Components.Input do
   defp outer_prefix_classes("md", has_errors) do
     [
       "flex items-center px-4 h-10 text-sm whitespace-nowrap",
-      "text-gray-700 bg-gray-50 border border-gray-200 border-r-0 rounded-l-lg shadow-xs",
+      "text-gray-700 bg-gray-50 border border-gray-200 border-r-0 rounded-l-lg ",
       has_errors && "border-red-300"
     ]
     |> Enum.filter(& &1)
@@ -263,7 +263,7 @@ defmodule LesComponentsWeb.Components.Input do
   defp outer_prefix_classes("lg", has_errors) do
     [
       "flex items-center px-5 h-12 text-base whitespace-nowrap",
-      "text-gray-700 bg-gray-50 border border-gray-200 border-r-0 rounded-l-lg shadow-xs",
+      "text-gray-700 bg-gray-50 border border-gray-200 border-r-0 rounded-l-lg ",
       has_errors && "border-red-300"
     ]
     |> Enum.filter(& &1)
@@ -271,15 +271,21 @@ defmodule LesComponentsWeb.Components.Input do
 
   # Outer suffix classes - following component library pattern
   defp outer_suffix_classes("sm", _has_errors) do
-    ["flex items-center justify-center text-sm text-gray-500 shrink-0 [&>*]:!h-full [&>*]:!rounded-l-none [&>*]:!shadow-xs"]
+    [
+      "flex items-center justify-center text-sm text-gray-500 shrink-0 [&>*]:!h-full [&>*]:!rounded-l-none [&>*]:!"
+    ]
   end
 
   defp outer_suffix_classes("md", _has_errors) do
-    ["flex items-center justify-center text-sm text-gray-500 shrink-0 [&>*]:!h-full [&>*]:!rounded-l-none [&>*]:!shadow-xs"]
+    [
+      "flex items-center justify-center text-sm text-gray-500 shrink-0 [&>*]:!h-full [&>*]:!rounded-l-none [&>*]:!"
+    ]
   end
 
   defp outer_suffix_classes("lg", _has_errors) do
-    ["flex items-center justify-center text-base text-gray-500 shrink-0 [&>*]:!h-full [&>*]:!rounded-l-none [&>*]:!shadow-xs"]
+    [
+      "flex items-center justify-center text-base text-gray-500 shrink-0 [&>*]:!h-full [&>*]:!rounded-l-none [&>*]:!"
+    ]
   end
 
   # Error display component
