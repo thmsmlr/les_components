@@ -33,6 +33,7 @@ defmodule LesComponentsWeb.Router do
     live "/docs/components/popover", Docs.Components.PopoverLive
     live "/docs/components/separator", Docs.Components.SeparatorLive
     live "/docs/components/tabs", Docs.Components.TabsLive
+    live "/docs/components/tooltip", Docs.Components.TooltipLive
   end
 
   # Other scopes may use custom stacks.
