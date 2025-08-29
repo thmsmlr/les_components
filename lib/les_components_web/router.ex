@@ -25,6 +25,7 @@ defmodule LesComponentsWeb.Router do
     live "/docs/components/breadcrumb", Docs.Components.BreadcrumbLive
     live "/docs/components/button", Docs.Components.ButtonLive
     live "/docs/components/card", Docs.Components.CardLive
+    live "/docs/components/copy-to-clipboard-button", Docs.Components.CopyToClipboardButtonLive
     live "/docs/components/dialog", Docs.Components.DialogLive
     live "/docs/components/dropdown", Docs.Components.DropdownLive
     live "/docs/components/loading", Docs.Components.LoadingLive
