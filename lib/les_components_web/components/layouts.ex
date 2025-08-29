@@ -73,6 +73,146 @@ defmodule LesComponentsWeb.Layouts do
   end
 
   @doc """
+  Renders the documentation layout with sidebar navigation.
+
+  This layout includes a sidebar with links to all component documentation pages
+  and highlights the current page.
+
+  ## Examples
+
+      <Layouts.documentation flash={@flash} current_page="button">
+        <h1>Content</h1>
+      </Layouts.documentation>
+
+  """
+  attr :flash, :map, required: true, doc: "the map of flash messages"
+  attr :current_page, :string, required: true, doc: "the current documentation page identifier"
+
+  attr :current_scope, :map,
+    default: nil,
+    doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
+
+  slot :inner_block, required: true
+
+  def documentation(assigns) do
+    ~H"""
+    <header class="navbar px-4 sm:px-6 lg:px-8 border-b">
+      <div class="flex-1">
+        <a href="/" class="flex-1 flex w-fit items-center gap-2">
+          <img src={~p"/images/logo.svg"} width="36" />
+          <span class="text-sm font-semibold">LesComponents</span>
+        </a>
+      </div>
+      <div class="flex-none">
+        <ul class="flex flex-column px-1 space-x-4 items-center">
+          <li>
+            <.theme_toggle />
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <div class="flex">
+      <aside class="w-64 h-screen sticky top-0 bg-base-200 border-r border-base-300">
+        <nav class="p-4">
+          <h2 class="text-lg font-semibold mb-4">Components</h2>
+          <ul class="space-y-2">
+            <.doc_nav_item
+              current_page={@current_page}
+              page="accordion"
+              href="/docs/components/accordion"
+            >
+              Accordion
+            </.doc_nav_item>
+            <.doc_nav_item current_page={@current_page} page="alert" href="/docs/components/alert">
+              Alert
+            </.doc_nav_item>
+            <.doc_nav_item current_page={@current_page} page="avatar" href="/docs/components/avatar">
+              Avatar
+            </.doc_nav_item>
+            <.doc_nav_item current_page={@current_page} page="badge" href="/docs/components/badge">
+              Badge
+            </.doc_nav_item>
+            <.doc_nav_item
+              current_page={@current_page}
+              page="breadcrumb"
+              href="/docs/components/breadcrumb"
+            >
+              Breadcrumb
+            </.doc_nav_item>
+            <.doc_nav_item current_page={@current_page} page="button" href="/docs/components/button">
+              Button
+            </.doc_nav_item>
+            <.doc_nav_item current_page={@current_page} page="card" href="/docs/components/card">
+              Card
+            </.doc_nav_item>
+            <.doc_nav_item current_page={@current_page} page="dialog" href="/docs/components/dialog">
+              Dialog
+            </.doc_nav_item>
+            <.doc_nav_item
+              current_page={@current_page}
+              page="dropdown"
+              href="/docs/components/dropdown"
+            >
+              Dropdown
+            </.doc_nav_item>
+            <.doc_nav_item current_page={@current_page} page="input" href="/docs/components/input">
+              Input
+            </.doc_nav_item>
+            <.doc_nav_item current_page={@current_page} page="popover" href="/docs/components/popover">
+              Popover
+            </.doc_nav_item>
+            <.doc_nav_item
+              current_page={@current_page}
+              page="separator"
+              href="/docs/components/separator"
+            >
+              Separator
+            </.doc_nav_item>
+            <.doc_nav_item current_page={@current_page} page="tabs" href="/docs/components/tabs">
+              Tabs
+            </.doc_nav_item>
+          </ul>
+        </nav>
+      </aside>
+
+      <main class="flex-1 p-8">
+        {render_slot(@inner_block)}
+      </main>
+    </div>
+
+    <.flash_group flash={@flash} />
+    """
+  end
+
+  @doc """
+  Renders a navigation item for the documentation sidebar.
+  """
+  attr :current_page, :string, required: true
+  attr :page, :string, required: true
+  attr :href, :string, required: true
+  slot :inner_block, required: true
+
+  defp doc_nav_item(assigns) do
+    ~H"""
+    <li>
+      <.link
+        href={@href}
+        class={[
+          "block px-3 py-2 rounded-md text-sm transition-colors",
+          if(@current_page == @page,
+            do: "bg-primary text-primary-content font-medium",
+            else: "hover:bg-base-300"
+          )
+        ]}
+      >
+        {render_slot(@inner_block)}
+      </.link>
+    </li>
+    """
+  end
+
+  @doc """
   Shows the flash group with standard titles and content.
 
   ## Examples

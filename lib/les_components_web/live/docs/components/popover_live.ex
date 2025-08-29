@@ -171,8 +171,8 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={nil}>
-      <div class="max-w-6xl mx-auto px-4 py-8">
+    <Layouts.documentation flash={@flash} current_page="popover">
+      <div class="max-w-6xl mx-auto">
         <div class="mb-8">
           <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Popover</h1>
           <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">
@@ -225,7 +225,7 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
           </section>
         </div>
       </div>
-    </Layouts.app>
+    </Layouts.documentation>
     """
   end
 end

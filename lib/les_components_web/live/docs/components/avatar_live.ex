@@ -381,8 +381,8 @@ defmodule LesComponentsWeb.Docs.Components.AvatarLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={nil}>
-      <div class="max-w-6xl mx-auto px-4 py-8">
+    <Layouts.documentation flash={@flash} current_page="avatar">
+      <div class="max-w-6xl mx-auto">
         <div class="mb-8">
           <h1 class="text-4xl font-bold text-gray-900 mb-4">Avatar</h1>
           <p class="text-lg text-gray-600 mb-6">
@@ -465,7 +465,7 @@ defmodule LesComponentsWeb.Docs.Components.AvatarLive do
           </section>
         </div>
       </div>
-    </Layouts.app>
+    </Layouts.documentation>
     """
   end
 end

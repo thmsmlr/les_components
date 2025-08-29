@@ -17,7 +17,7 @@ defmodule LesComponentsWeb.Docs.Components.TabsLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={nil}>
+    <Layouts.documentation flash={@flash} current_page="tabs">
       <div class="max-w-4xl mx-auto p-6 space-y-8">
         <div class="space-y-2">
           <h1 class="text-3xl font-bold tracking-tight">Tabs</h1>
@@ -531,7 +531,7 @@ defmodule LesComponentsWeb.Docs.Components.TabsLive do
           </div>
         </section>
       </div>
-    </Layouts.app>
+    </Layouts.documentation>
     """
   end
 end

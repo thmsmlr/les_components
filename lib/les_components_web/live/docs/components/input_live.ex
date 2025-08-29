@@ -215,7 +215,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash}>
+    <Layouts.documentation flash={@flash} current_page="input">
       <div class="max-w-4xl mx-auto px-6 py-8">
         <div class="mb-8">
           <h1 class="text-3xl font-bold text-gray-900">Input</h1>
@@ -233,7 +233,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@basic_example} />
           </section>
-
+          
     <!-- Label, Description, Help Text -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Label, Description, Help Text</h2>
@@ -242,7 +242,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@label_description_help_example} />
           </section>
-
+          
     <!-- Sizes -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Sizes</h2>
@@ -251,7 +251,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@sizes_example} />
           </section>
-
+          
     <!-- Disabled -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Disabled</h2>
@@ -260,7 +260,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@disabled_example} />
           </section>
-
+          
     <!-- Errors -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Errors</h2>
@@ -269,7 +269,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@errors_example} />
           </section>
-
+          
     <!-- Inner Prefix -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Inner Prefix</h2>
@@ -278,7 +278,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@inner_prefix_example} />
           </section>
-
+          
     <!-- Inner Suffix -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Inner Suffix</h2>
@@ -287,7 +287,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@inner_suffix_example} />
           </section>
-
+          
     <!-- Outer Prefix -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Outer Prefix</h2>
@@ -296,7 +296,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@outer_prefix_example} />
           </section>
-
+          
     <!-- Outer Suffix -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Outer Suffix</h2>
@@ -305,7 +305,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@outer_suffix_example} />
           </section>
-
+          
     <!-- Form Integration -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Form Integration</h2>
@@ -314,7 +314,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
             </p>
             <.preview example={@form_integration_example} />
           </section>
-
+          
     <!-- Usage Examples -->
           <section>
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Usage</h2>
@@ -360,7 +360,7 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
           </section>
         </div>
       </div>
-    </Layouts.app>
+    </Layouts.documentation>
     """
   end
 end

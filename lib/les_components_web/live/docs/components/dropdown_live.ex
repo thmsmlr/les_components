@@ -126,7 +126,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={%{}}>
+    <Layouts.documentation flash={@flash} current_page="dropdown">
       <div class="max-w-4xl mx-auto p-6 space-y-8">
         <div class="space-y-2">
           <h1 class="text-3xl font-bold tracking-tight">Dropdown</h1>
@@ -267,7 +267,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
           </div>
         </section>
       </div>
-    </Layouts.app>
+    </Layouts.documentation>
     """
   end
 end

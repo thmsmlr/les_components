@@ -248,8 +248,8 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash}>
-      <div class="max-w-6xl mx-auto px-4 py-8">
+    <Layouts.documentation flash={@flash} current_page="button">
+      <div class="max-w-6xl mx-auto">
         <div class="mb-8">
           <h1 class="text-4xl font-bold text-gray-900 mb-4">Button</h1>
           <p class="text-lg text-gray-600 mb-6">
@@ -263,7 +263,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Basic Example</h2>
             <.preview id="basic-example" example={@simple_example} />
           </section>
-
+          
     <!-- Variants -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Variants</h2>
@@ -272,7 +272,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
             </p>
             <.preview id="variants-preview" example={@variants_example} />
           </section>
-
+          
     <!-- Sizes -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Sizes</h2>
@@ -281,7 +281,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
             </p>
             <.preview id="sizes-preview" example={@sizes_example} />
           </section>
-
+          
     <!-- States -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">States</h2>
@@ -290,7 +290,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
             </p>
             <.preview id="states-preview" example={@states_example} />
           </section>
-
+          
     <!-- Interactive -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Interactive Example</h2>
@@ -303,7 +303,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
               clicked_button={@clicked_button}
             />
           </section>
-
+          
     <!-- Button Groups -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 mb-4">Button Groups</h2>
@@ -314,7 +314,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
           </section>
         </div>
       </div>
-    </Layouts.app>
+    </Layouts.documentation>
     """
   end
 end

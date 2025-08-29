@@ -55,8 +55,7 @@ config :les_components, LesComponentsWeb.Endpoint,
       ~r"priv/static/(?!uploads/).*(js|css|png|jpeg|jpg|gif|svg)$",
       ~r"priv/gettext/.*(po)$",
       ~r"lib/les_components_web/(?:controllers|live|components|router)/?.*\.(ex|heex)$"
-    ],
-
+    ]
   ]
 
 # Enable dev routes for dashboard and mailbox
