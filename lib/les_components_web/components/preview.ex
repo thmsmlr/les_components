@@ -2,6 +2,7 @@ defmodule LesComponentsWeb.Components.Preview do
   use Phoenix.Component
 
   import LesComponentsWeb.Components.Tabs
+  import LesComponentsWeb.Components.CopyToClipboardButton
 
   # Helper function to format Elixir code with syntax highlighting
   defp highlight_elixir_code(source) do
@@ -132,10 +133,13 @@ defmodule LesComponentsWeb.Components.Preview do
       </.tab_content>
 
       <.tab_content tab="code" tabs_id={@computed_id <> "-tabs"}>
-        <div class="border border-gray-300 rounded-md overflow-hidden">
-          <div class="bg-gray-50 px-3 py-2 border-b border-gray-200 text-sm text-gray-600">
-            HEEx Template Code
-          </div>
+        <div class="border border-gray-300 rounded-md overflow-hidden relative">
+          <.copy_to_clipboard_button
+            text={@example.source}
+            variant="outline"
+            size="xs"
+            class="absolute top-2 right-2 z-10"
+          />
           <pre class="bg-gray-900 text-gray-100 p-4 overflow-x-auto text-sm highlight"><code>{highlight_elixir_code(@example.source)}</code></pre>
         </div>
       </.tab_content>

@@ -71,7 +71,9 @@ defmodule LesComponentsWeb.Components.Button do
     default: "default",
     values: ~w(default destructive outline secondary ghost link)
 
-  attr :size, :string, default: "default", values: ~w(default sm lg icon)
+  attr :size, :string, default: "default", values: ~w(default sm xs)
+
+  attr :icon, :string, default: nil, doc: "Icon name (hero-* format) to display in the button"
 
   attr :disabled, :boolean, default: false
 
@@ -95,10 +97,10 @@ defmodule LesComponentsWeb.Components.Button do
 
   attr :rest, :global,
     include:
-      ~w(form name value type phx-click phx-change phx-submit phx-focus-out phx-blur phx-window-keydown phx-key phx-target),
+      ~w(id form name value type phx-click phx-change phx-submit phx-focus-out phx-blur phx-window-keydown phx-key phx-target phx-hook data-text data-success-text data-error-text),
     doc: "Additional HTML attributes"
 
-  slot :inner_block, required: true, doc: "Button content"
+  slot :inner_block, required: false, doc: "Button content"
 
   def button(assigns) do
     # Determine if this should be a link or button
@@ -109,12 +111,17 @@ defmodule LesComponentsWeb.Components.Button do
     is_phx_loading = assigns.loading == "phx-click-loading"
     disabled = assigns.disabled || is_loading
 
+    # Check if this is an icon-only button (has icon but no inner block content)
+    has_inner_content = assigns.inner_block && !Enum.empty?(assigns.inner_block)
+    icon_only = (!!assigns.icon && !has_inner_content) || assigns.size == "icon"
+
     assigns =
       assign(assigns,
         is_link: is_link,
         disabled: disabled,
         is_loading: is_loading,
-        is_phx_loading: is_phx_loading
+        is_phx_loading: is_phx_loading,
+        icon_only: icon_only
       )
 
     ~H"""
@@ -123,7 +130,9 @@ defmodule LesComponentsWeb.Components.Button do
         href={@href}
         navigate={@navigate}
         patch={@patch}
-        class={button_classes(@variant, @size, @disabled, @is_loading, @is_phx_loading, @class)}
+        class={
+          button_classes(@variant, @size, @disabled, @is_loading, @is_phx_loading, @class, @icon_only)
+        }
         aria-label={@aria_label}
         {@rest}
       >
@@ -163,7 +172,16 @@ defmodule LesComponentsWeb.Components.Button do
               {if @loading_text, do: @loading_text, else: "Loading..."}
             </span>
           <% else %>
-            {render_slot(@inner_block)}
+            <%= if @icon_only do %>
+              <%= if @icon do %>
+                <.icon name={@icon} class="h-4 w-4" />
+              <% end %>
+            <% else %>
+              <%= if @icon do %>
+                <.icon name={@icon} class="h-4 w-4" />
+              <% end %>
+              {render_slot(@inner_block)}
+            <% end %>
           <% end %>
         <% end %>
       </.link>
@@ -171,7 +189,9 @@ defmodule LesComponentsWeb.Components.Button do
       <button
         type={if assigns[:type], do: assigns[:type], else: "button"}
         disabled={@disabled}
-        class={button_classes(@variant, @size, @disabled, @is_loading, @is_phx_loading, @class)}
+        class={
+          button_classes(@variant, @size, @disabled, @is_loading, @is_phx_loading, @class, @icon_only)
+        }
         aria-label={@aria_label}
         {@rest}
       >
@@ -218,7 +238,16 @@ defmodule LesComponentsWeb.Components.Button do
               {if @loading_text, do: @loading_text, else: "Loading..."}
             </span>
           <% else %>
-            {render_slot(@inner_block)}
+            <%= if @icon_only do %>
+              <%= if @icon do %>
+                <.icon name={@icon} class="h-4 w-4" />
+              <% end %>
+            <% else %>
+              <%= if @icon do %>
+                <.icon name={@icon} class="h-4 w-4" />
+              <% end %>
+              {render_slot(@inner_block)}
+            <% end %>
           <% end %>
         <% end %>
       </button>
@@ -227,7 +256,15 @@ defmodule LesComponentsWeb.Components.Button do
   end
 
   # Base button classes following shadcn/ui design system
-  defp button_classes(variant, size, disabled, is_loading, is_phx_loading, custom_class) do
+  defp button_classes(
+         variant,
+         size,
+         disabled,
+         is_loading,
+         is_phx_loading,
+         custom_class,
+         icon_only
+       ) do
     base_classes = [
       # Base styling
       "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium",
@@ -245,7 +282,7 @@ defmodule LesComponentsWeb.Components.Button do
     ]
 
     variant_classes = variant_classes(variant)
-    size_classes = size_classes(size)
+    size_classes = size_classes(size, icon_only)
 
     [base_classes, variant_classes, size_classes, custom_class]
     |> List.flatten()
@@ -296,10 +333,14 @@ defmodule LesComponentsWeb.Components.Button do
   end
 
   # Size-specific styling
-  defp size_classes("default"), do: "h-10 px-4 py-2"
-  defp size_classes("sm"), do: "h-9 rounded-md px-3"
-  defp size_classes("lg"), do: "h-11 rounded-md px-8"
-  defp size_classes("icon"), do: "h-10 w-10"
+  defp size_classes("default", true), do: "h-10 w-10"
+  defp size_classes("sm", true), do: "h-9 w-9 rounded-md"
+  defp size_classes("xs", true), do: "h-8 w-8 rounded"
+  defp size_classes("default", false), do: "h-10 px-4 py-2"
+  defp size_classes("sm", false), do: "h-9 rounded-md px-3"
+  defp size_classes("xs", false), do: "h-8 rounded px-2 text-xs"
+  # Legacy support for "icon" size - treat as default icon-only
+  defp size_classes("icon", _), do: "h-10 w-10"
 
   @doc """
   Renders a button group component for grouping related buttons.
