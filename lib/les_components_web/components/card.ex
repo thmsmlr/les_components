@@ -14,18 +14,14 @@ defmodule LesComponentsWeb.Components.Card do
       <.card>
         <:title>Card Title</:title>
         <:description>This is a description of the card.</:description>
-        <:content>
-          <p>Card content goes here.</p>
-        </:content>
+        <p>Card content goes here.</p>
       </.card>
 
       # Card with footer
       <.card>
         <:title>Settings</:title>
         <:description>Manage your account preferences.</:description>
-        <:content>
-          <p>Your settings content here.</p>
-        </:content>
+        <p>Your settings content here.</p>
         <:footer>
           <.button>Save Changes</.button>
           <.button variant="outline">Cancel</.button>
@@ -33,31 +29,26 @@ defmodule LesComponentsWeb.Components.Card do
       </.card>
 
       # Card with custom header styling
-      <.card header_class="pb-2">
+      <.card header_class="pb-2" content_class="pt-0">
         <:title class="text-lg">Custom Title</:title>
         <:description class="text-xs">Small description</:description>
-        <:content class="pt-0">
-          <p>Custom content styling</p>
-        </:content>
+        <p>Custom content styling</p>
       </.card>
 
       # Clickable card
       <.card class="cursor-pointer hover:shadow-lg transition-shadow" phx-click="card_clicked">
-        <:content>
-          <p>Click me!</p>
-        </:content>
+        <p>Click me!</p>
       </.card>
 
       # Card with only content (no header/footer)
-      <.card>
-        <:content class="p-6">
-          <p>Simple card with just content</p>
-        </:content>
+      <.card content_class="p-6">
+        <p>Simple card with just content</p>
       </.card>
 
   """
   attr :class, :string, default: ""
   attr :header_class, :string, default: "", doc: "Additional CSS classes for header section"
+  attr :content_class, :string, default: "", doc: "Additional CSS classes for content section"
   attr :rest, :global, doc: "Additional HTML attributes"
 
   slot :title, doc: "Card title" do
@@ -68,9 +59,7 @@ defmodule LesComponentsWeb.Components.Card do
     attr :class, :string, doc: "Additional CSS classes for description"
   end
 
-  slot :content, required: true, doc: "Main card content" do
-    attr :class, :string, doc: "Additional CSS classes for content"
-  end
+  slot :inner_block, required: true, doc: "Main card content"
 
   slot :footer, doc: "Card footer section" do
     attr :class, :string, doc: "Additional CSS classes for footer"
@@ -103,14 +92,12 @@ defmodule LesComponentsWeb.Components.Card do
         </div>
       <% end %>
 
-      <%= for content <- @content do %>
-        <div class={[
-          if(@has_header, do: "p-6 pt-0", else: "p-6"),
-          Map.get(content, :class, "")
-        ]}>
-          {render_slot(content)}
-        </div>
-      <% end %>
+      <div class={[
+        if(@has_header, do: "p-6 pt-0", else: "p-6"),
+        @content_class
+      ]}>
+        {render_slot(@inner_block)}
+      </div>
 
       <%= for footer <- @footer do %>
         <div class={["flex items-center p-6 pt-0", Map.get(footer, :class, "")]}>

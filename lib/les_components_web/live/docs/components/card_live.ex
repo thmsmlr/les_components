@@ -9,9 +9,7 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                     <.card>
                       <:title>Card Title</:title>
                       <:description>Card Description</:description>
-                      <:content>
-                        <p>Card Content</p>
-                      </:content>
+                      <p>Card Content</p>
                     </.card>
                     """,
                     imports: [LesComponentsWeb.Components.Card]
@@ -25,11 +23,9 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                           <:description>
                             A basic card with header, content, and standard styling.
                           </:description>
-                          <:content>
-                            <p class="text-sm text-gray-600">
-                              This is the default card appearance with subtle shadows and rounded corners.
-                            </p>
-                          </:content>
+                          <p class="text-sm text-gray-600">
+                            This is the default card appearance with subtle shadows and rounded corners.
+                          </p>
                         </.card>
 
                         <.card class="border-blue-200 bg-blue-50">
@@ -37,11 +33,9 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                           <:description class="text-blue-700">
                             Custom styling with colored background and border.
                           </:description>
-                          <:content>
-                            <p class="text-sm text-blue-800">
-                              You can customize cards with your own color schemes and styling.
-                            </p>
-                          </:content>
+                          <p class="text-sm text-blue-800">
+                            You can customize cards with your own color schemes and styling.
+                          </p>
                         </.card>
                       </div>
                       """,
@@ -56,18 +50,16 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                              <:description>
                                Manage your account settings and preferences.
                              </:description>
-                             <:content>
-                               <div class="space-y-2">
-                                 <div class="flex items-center justify-between">
-                                   <span class="text-sm">Notifications</span>
-                                   <input type="checkbox" class="rounded" checked />
-                                 </div>
-                                 <div class="flex items-center justify-between">
-                                   <span class="text-sm">Marketing emails</span>
-                                   <input type="checkbox" class="rounded" />
-                                 </div>
+                             <div class="space-y-2">
+                               <div class="flex items-center justify-between">
+                                 <span class="text-sm">Notifications</span>
+                                 <input type="checkbox" class="rounded" checked />
                                </div>
-                             </:content>
+                               <div class="flex items-center justify-between">
+                                 <span class="text-sm">Marketing emails</span>
+                                 <input type="checkbox" class="rounded" />
+                               </div>
+                             </div>
                              <:footer class="gap-2">
                                <.button variant="outline" class="flex-1">Cancel</.button>
                                <.button class="flex-1">Save</.button>
@@ -98,14 +90,12 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                                <:description>
                                  <%= description %>
                                </:description>
-                               <:content>
-                                 <div class="flex items-center justify-between">
-                                   <span class="text-2xl font-bold">$<%= index * 99 %></span>
-                                   <span class="text-sm text-green-600 bg-green-100 px-2 py-1 rounded-full">
-                                     Popular
-                                   </span>
-                                 </div>
-                               </:content>
+                               <div class="flex items-center justify-between">
+                                 <span class="text-2xl font-bold">$<%= index * 99 %></span>
+                                 <span class="text-sm text-green-600 bg-green-100 px-2 py-1 rounded-full">
+                                   Popular
+                                 </span>
+                               </div>
                                <:footer>
                                  <.button class="w-full">Select Plan</.button>
                                </:footer>
@@ -139,15 +129,13 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                              <:description>
                                Stay updated with our latest news and offers.
                              </:description>
-                             <:content>
-                               <div class="space-y-3">
-                                 <input 
-                                   type="email" 
-                                   placeholder="Enter your email" 
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                 />
-                               </div>
-                             </:content>
+                             <div class="space-y-3">
+                               <input 
+                                 type="email" 
+                                 placeholder="Enter your email" 
+                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               />
+                             </div>
                              <:footer>
                                <.button class="w-full">Subscribe</.button>
                              </:footer>
@@ -167,14 +155,12 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                              {"🎨", "Beautiful", "Stunning visual design"},
                              {"🚀", "Scalable", "Grows with your business"}
                            ] do %>
-                             <.card>
-                               <:content class="pt-6">
-                                 <div class="text-center space-y-3">
-                                   <div class="text-4xl"><%= icon %></div>
-                                   <h3 class="text-lg font-semibold"><%= title %></h3>
-                                   <p class="text-sm text-gray-600"><%= desc %></p>
-                                 </div>
-                               </:content>
+                             <.card content_class="pt-6">
+                               <div class="text-center space-y-3">
+                                 <div class="text-4xl"><%= icon %></div>
+                                 <h3 class="text-lg font-semibold"><%= title %></h3>
+                                 <p class="text-sm text-gray-600"><%= desc %></p>
+                               </div>
                              </.card>
                            <% end %>
                          </div>
@@ -191,20 +177,18 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                              {"Revenue", "$12,345", "+8%"}
                            ] do %>
                              <.card>
-                               <:content class="p-6">
-                                 <div class="space-y-2">
-                                   <p class="text-sm text-gray-600"><%= label %></p>
-                                   <div class="space-y-1">
-                                     <p class="text-2xl font-bold"><%= value %></p>
-                                     <span class={[
-                                       "inline-block text-xs px-2 py-1 rounded-full",
-                                       if(String.starts_with?(trend, "+"), do: "text-green-600 bg-green-100", else: "text-red-600 bg-red-100")
-                                     ]}>
-                                       <%= trend %>
-                                     </span>
-                                   </div>
+                               <div class="space-y-2">
+                                 <p class="text-sm text-gray-600"><%= label %></p>
+                                 <div class="space-y-1">
+                                   <p class="text-2xl font-bold"><%= value %></p>
+                                   <span class={[
+                                     "inline-block text-xs px-2 py-1 rounded-full",
+                                     if(String.starts_with?(trend, "+"), do: "text-green-600 bg-green-100", else: "text-red-600 bg-red-100")
+                                   ]}>
+                                     <%= trend %>
+                                   </span>
                                  </div>
-                               </:content>
+                               </div>
                              </.card>
                            <% end %>
                          </div>

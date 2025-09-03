@@ -150,7 +150,7 @@ defmodule LesComponentsWeb.Docs.Components.TooltipLive do
             </p>
             <.preview id="basic-example" example={@basic_example} />
           </section>
-
+          
     <!-- Installation Section -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Installation</h2>
@@ -164,7 +164,7 @@ defmodule LesComponentsWeb.Docs.Components.TooltipLive do
               </div>
             </div>
           </section>
-
+          
     <!-- Rich Content Example -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Rich Content</h2>
@@ -174,7 +174,7 @@ defmodule LesComponentsWeb.Docs.Components.TooltipLive do
             </p>
             <.preview id="rich-content-example" example={@rich_content_example} />
           </section>
-
+          
     <!-- Placement -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Placement</h2>
@@ -183,7 +183,7 @@ defmodule LesComponentsWeb.Docs.Components.TooltipLive do
             </p>
             <.preview id="placement-preview" example={@placement_example} />
           </section>
-
+          
     <!-- Customization -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Customization</h2>
@@ -192,7 +192,7 @@ defmodule LesComponentsWeb.Docs.Components.TooltipLive do
             </p>
             <.preview id="customization-preview" example={@customization_example} />
           </section>
-
+          
     <!-- Delay -->
           <section>
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Delay</h2>
