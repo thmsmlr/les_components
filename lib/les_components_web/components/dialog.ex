@@ -13,8 +13,9 @@ defmodule LesComponentsWeb.Components.Dialog do
 
   ## Features
   - Backdrop overlay with customizable opacity and smooth fade animations
-  - Smooth zoom-in animations using Tailwind's animate-in utilities
-  - Compatible with all modern browsers (no experimental CSS features)
+  - Modern CSS animations using @starting-style and transition-behavior:allow-discrete
+  - Smooth zoom-in/fade-in animations for both backdrop and dialog content
+  - Compatible with modern browsers (Chrome 117+, Firefox 129+, Safari 17.4+)
   - Focus management and keyboard accessibility
   - Responsive sizing and positioning
   - Proper z-index layering
@@ -99,13 +100,17 @@ defmodule LesComponentsWeb.Components.Dialog do
           "fixed inset-0 z-50 flex items-center justify-center p-4",
           # Backdrop styling with smooth animation
           "bg-black/50 backdrop-blur-sm",
-          # Smooth fade-in animation
-          "animate-in fade-in-0 duration-300",
+          # Modern animation classes using @starting-style
+          "opacity-0",
+          "transition-all [transition-behavior:allow-discrete] duration-300",
+          "[&:is([data-show],:target)]:opacity-100",
+          "[@starting-style]:[&:is([data-show],:target)]:opacity-0",
           @backdrop_class
         ]
       }
       phx-click={@backdrop_close && "dialog_backdrop_click"}
       phx-value-dialog-id={@id}
+      data-show="true"
       {@rest}
     >
       <div
@@ -118,8 +123,13 @@ defmodule LesComponentsWeb.Components.Dialog do
             "pointer-events-auto",
             # Size variants
             dialog_size_classes(@size),
-            # Smooth zoom-in animation
-            "animate-in zoom-in-95 fade-in-0 duration-300 ease-out",
+            # Modern animation classes using @starting-style
+            "opacity-0 scale-95",
+            "transition-all [transition-behavior:allow-discrete] duration-300 ease-out",
+            "[&:is([data-show],:target)]:opacity-100",
+            "[&:is([data-show],:target)]:scale-100",
+            "[@starting-style]:[&:is([data-show],:target)]:opacity-0",
+            "[@starting-style]:[&:is([data-show],:target)]:scale-95",
             # Responsive max height with better overflow handling
             "max-h-[calc(100vh-2rem)] flex flex-col",
             # Enhanced styling
@@ -130,6 +140,7 @@ defmodule LesComponentsWeb.Components.Dialog do
           ]
         }
         phx-click="dialog_content_click"
+        data-show="true"
         role="dialog"
         aria-modal="true"
         aria-labelledby={"#{@id}-title"}
@@ -196,7 +207,8 @@ defmodule LesComponentsWeb.Components.Dialog do
   @doc """
   JavaScript hook for enhanced dialog interactions.
 
-  Handles focus management, escape key handling, backdrop clicks, and animations.
+  Handles focus management, escape key handling, backdrop clicks, and modern CSS animations
+  using @starting-style for smooth entry/exit transitions.
   Use this with phx-hook="Dialog" on your LiveView for enhanced functionality.
   """
   def dialog_hook do
@@ -208,25 +220,27 @@ defmodule LesComponentsWeb.Components.Dialog do
           'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
         
-        // Delay focus to allow animation to start
-        requestAnimationFrame(() => {
-          if (firstFocusable) {
-            firstFocusable.focus();
-          }
-        });
-
         // Store previously focused element to restore later
         this.previouslyFocusedElement = document.activeElement;
         
-        // Prevent body scroll when dialog is open with smooth transition
+        // Prevent body scroll when dialog is open
         document.body.style.overflow = 'hidden';
         
-        // Add subtle backdrop blur animation delay
-        const backdrop = this.el;
-        backdrop.style.backdropFilter = 'blur(0px)';
+        // Trigger animations by ensuring data-show is set after a brief delay
+        // This allows @starting-style to take effect
         requestAnimationFrame(() => {
-          backdrop.style.transition = 'backdrop-filter 300ms ease-out';
-          backdrop.style.backdropFilter = 'blur(4px)';
+          this.el.setAttribute('data-show', 'true');
+          const dialogContent = this.el.querySelector('.dialog-content');
+          if (dialogContent) {
+            dialogContent.setAttribute('data-show', 'true');
+          }
+          
+          // Delay focus to allow animation to start
+          requestAnimationFrame(() => {
+            if (firstFocusable) {
+              firstFocusable.focus();
+            }
+          });
         });
         
         // Handle escape key globally
@@ -265,6 +279,20 @@ defmodule LesComponentsWeb.Components.Dialog do
         this.el.addEventListener('keydown', this.trapFocus);
       },
 
+      beforeDestroy() {
+        // Animate out before destroying
+        return new Promise((resolve) => {
+          this.el.removeAttribute('data-show');
+          const dialogContent = this.el.querySelector('.dialog-content');
+          if (dialogContent) {
+            dialogContent.removeAttribute('data-show');
+          }
+          
+          // Wait for animation to complete
+          setTimeout(resolve, 300);
+        });
+      },
+
       destroyed() {
         // Clean up event listeners
         if (this.handleEscape) {
@@ -275,7 +303,7 @@ defmodule LesComponentsWeb.Components.Dialog do
           this.el.removeEventListener('keydown', this.trapFocus);
         }
         
-        // Restore body scroll with smooth transition
+        // Restore body scroll
         document.body.style.overflow = '';
         
         // Restore focus to previously focused element with delay
