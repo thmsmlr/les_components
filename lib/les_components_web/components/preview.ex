@@ -20,7 +20,7 @@ defmodule LesComponentsWeb.Components.Preview do
   end
 
   @doc """
-  Compile-time function that creates a map with both source and compiled module.
+  Compile-time macro that creates a map with both source and compiled module.
 
   ## Examples
 
@@ -38,40 +38,42 @@ defmodule LesComponentsWeb.Components.Preview do
         mod: CompiledModule       # Compiled Phoenix Component module
       }
   """
-  def compile_component(source, opts \\ []) do
-    imports = Keyword.get(opts, :imports, [])
-    # Generate unique module name
-    unique_id = :erlang.unique_integer([:positive, :monotonic])
-    mod_name = String.to_atom("Elixir.PreviewComponent#{unique_id}")
+  defmacro compile_component(source, opts \\ []) do
+    quote do
+      imports = Keyword.get(unquote(opts), :imports, [])
+      # Generate unique module name
+      unique_id = :erlang.unique_integer([:positive, :monotonic])
+      mod_name = String.to_atom("Elixir.PreviewComponent#{unique_id}")
 
-    # Create import statements
-    import_statements =
-      imports
-      |> Enum.map(&"import #{inspect(&1)}")
-      |> Enum.join("\n  ")
+      # Create import statements
+      import_statements =
+        imports
+        |> Enum.map(&"import #{inspect(&1)}")
+        |> Enum.join("\n  ")
 
-    # Create module source code
-    module_src = """
-    defmodule #{mod_name} do
-      use Phoenix.Component
-      #{import_statements}
+      # Create module source code
+      module_src = """
+      defmodule #{mod_name} do
+        use Phoenix.Component
+        #{import_statements}
 
-      def render(assigns) do
-        ~H\"\"\"
-        #{source}
-        \"\"\"
+        def render(assigns) do
+          ~H\"\"\"
+          #{unquote(source)}
+          \"\"\"
+        end
       end
+      """
+
+      # Compile the module
+      [{module, _bin}] = Code.compile_string(module_src)
+
+      # Return map with both source and compiled module
+      %{
+        source: unquote(source),
+        mod: module
+      }
     end
-    """
-
-    # Compile the module
-    [{module, _bin}] = Code.compile_string(module_src)
-
-    # Return map with both source and compiled module
-    %{
-      source: source,
-      mod: module
-    }
   end
 
   @doc """
