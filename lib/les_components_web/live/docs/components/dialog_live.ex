@@ -485,12 +485,14 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
             <.preview
               id="sizes-preview"
               example={@sizes_example}
-              props={%{
-                show_small_dialog: @show_small_dialog,
-                show_medium_dialog: @show_medium_dialog,
-                show_large_dialog: @show_large_dialog,
-                show_xl_dialog: @show_xl_dialog
-              }}
+              props={
+                %{
+                  show_small_dialog: @show_small_dialog,
+                  show_medium_dialog: @show_medium_dialog,
+                  show_large_dialog: @show_large_dialog,
+                  show_xl_dialog: @show_xl_dialog
+                }
+              }
             />
           </section>
           
@@ -503,11 +505,13 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
             <.preview
               id="features-preview"
               example={@features_example}
-              props={%{
-                show_close_button_dialog: @show_close_button_dialog,
-                show_no_backdrop_dialog: @show_no_backdrop_dialog,
-                show_scrollable_dialog: @show_scrollable_dialog
-              }}
+              props={
+                %{
+                  show_close_button_dialog: @show_close_button_dialog,
+                  show_no_backdrop_dialog: @show_no_backdrop_dialog,
+                  show_scrollable_dialog: @show_scrollable_dialog
+                }
+              }
             />
           </section>
           

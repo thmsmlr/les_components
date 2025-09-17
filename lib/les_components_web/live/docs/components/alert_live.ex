@@ -535,12 +535,14 @@ defmodule LesComponentsWeb.Docs.Components.AlertLive do
             <.preview
               id="dismissible-preview"
               example={@dismissible_example}
-              props={%{
-                show_dismissible_alerts: @show_dismissible_alerts,
-                show_alert_1: @show_alert_1,
-                show_alert_2: @show_alert_2,
-                show_alert_3: @show_alert_3
-              }}
+              props={
+                %{
+                  show_dismissible_alerts: @show_dismissible_alerts,
+                  show_alert_1: @show_alert_1,
+                  show_alert_2: @show_alert_2,
+                  show_alert_3: @show_alert_3
+                }
+              }
             />
           </section>
         </div>

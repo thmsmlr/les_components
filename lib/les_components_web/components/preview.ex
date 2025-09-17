@@ -66,7 +66,7 @@ defmodule LesComponentsWeb.Components.Preview do
 
         def render(assigns) do
           ~H\"\"\"
-#{indented_source}
+      #{indented_source}
           \"\"\"
         end
       end

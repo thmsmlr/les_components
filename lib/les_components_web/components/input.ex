@@ -75,12 +75,15 @@ defmodule LesComponentsWeb.Components.Input do
   slot :inner_prefix, doc: "Content inside the input container on the left (icons, text)" do
     attr :class, :string
   end
+
   slot :inner_suffix, doc: "Content inside the input container on the right (buttons, icons)" do
     attr :class, :string
   end
+
   slot :outer_prefix, doc: "Content outside the input on the left (selects, chips)" do
     attr :class, :string
   end
+
   slot :outer_suffix, doc: "Content outside the input on the right (buttons, actions)" do
     attr :class, :string
   end
@@ -122,7 +125,7 @@ defmodule LesComponentsWeb.Components.Input do
         description={@description}
         help_text={@help_text}
       />
-
+      
     <!-- Input group container following Flux UI pattern -->
       <div class="group/root flex isolate rounded-lg shadow-xs">
         <!-- Outer prefix -->
@@ -133,7 +136,7 @@ defmodule LesComponentsWeb.Components.Input do
         >
           {render_slot(prefix)}
         </div>
-
+        
     <!-- Input container (like Flux UI label container) -->
         <div class={
           input_container_classes(@size, @has_errors, @disabled, @has_outer_prefix, @has_outer_suffix)
@@ -147,7 +150,7 @@ defmodule LesComponentsWeb.Components.Input do
               {render_slot(prefix)}
             </span>
           </div>
-
+          
     <!-- The actual input (transparent background) -->
           <input
             type={@type}
@@ -158,7 +161,7 @@ defmodule LesComponentsWeb.Components.Input do
             class={input_field_classes()}
             {@rest}
           />
-
+          
     <!-- Inner suffix (flex item) -->
           <div
             :if={@has_inner_suffix}
@@ -169,7 +172,7 @@ defmodule LesComponentsWeb.Components.Input do
             </span>
           </div>
         </div>
-
+        
     <!-- Outer suffix -->
         <div
           :for={suffix <- @outer_suffix}
@@ -179,7 +182,7 @@ defmodule LesComponentsWeb.Components.Input do
           {render_slot(suffix)}
         </div>
       </div>
-
+      
     <!-- Error messages -->
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
