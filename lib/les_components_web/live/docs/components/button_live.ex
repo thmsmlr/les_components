@@ -47,11 +47,8 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
   @icons_example compile_component(
                    """
                    <div class="flex items-center gap-4 flex-wrap">
-                     <.button square aria-label="More options">
-                       <:leading icon="hero-ellipsis-horizontal" />
-                     </.button>
-                     <.button>
-                       <:leading><.icon name="hero-arrow-down-tray" class="size-4 shrink-0" /></:leading>
+                     <.button icon="hero-ellipsis-horizontal" square aria-label="More options" />
+                     <.button icon="hero-arrow-down-tray">
                        Export
                      </.button>
                      <.button>
@@ -125,8 +122,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
                        <:trailing><.icon name="hero-arrow-up-right" class="size-4 shrink-0" /></:trailing>
                      </.button>
                      <.button navigate="/docs/components/dropdown" variant="primary">View Dropdown Docs</.button>
-                     <.button patch="/docs/components/button?demo=patch" variant="ghost">
-                       <:leading><.icon name="hero-arrow-path" class="size-4 shrink-0" /></:leading>
+                     <.button patch="/docs/components/button?demo=patch" variant="ghost" icon="hero-arrow-path">
                        Patch Demo
                      </.button>
                    </div>
@@ -137,8 +133,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
   @full_width_example compile_component(
                         """
                         <div class="w-full max-w-sm">
-                          <.button variant="primary" class="w-full">
-                            <:leading><.icon name="hero-arrow-path" class="size-4 shrink-0" /></:leading>
+                          <.button variant="primary" class="w-full" icon="hero-arrow-path">
                             Send invite
                           </.button>
                         </div>
@@ -159,14 +154,18 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
                              </.button_group>
 
                              <.button_group>
-                               <.button square aria-label="Left align"> <:leading><.icon name="hero-bars-3-bottom-left" class="size-4 shrink-0" /></:leading> </.button>
-                               <.button square aria-label="Center align"> <:leading><.icon name="hero-bars-3" class="size-4 shrink-0" /></:leading> </.button>
-                               <.button square aria-label="Right align"> <:leading><.icon name="hero-bars-3-bottom-right" class="size-4 shrink-0" /></:leading> </.button>
+                               <.button icon="hero-bars-3-bottom-left" square aria-label="Left align" />
+                               <.button icon="hero-bars-3" square aria-label="Center align" />
+                               <.button square aria-label="Right align">
+                                 <:leading><.icon name="hero-bars-3-bottom-right" class="size-4 shrink-0" /></:leading>
+                               </.button>
                              </.button_group>
 
                              <.button_group>
-                               <.button variant="primary"> <:leading><.icon name="hero-arrow-path" class="size-4 shrink-0" /></:leading> New product </.button>
-                               <.button square variant="primary" aria-label="More options"> <:leading><.icon name="hero-chevron-down" class="size-4 shrink-0" /></:leading> </.button>
+                               <.button icon="hero-arrow-path" variant="primary">
+                                 New product
+                               </.button>
+                               <.button icon="hero-chevron-down" square variant="primary" aria-label="More options" />
                              </.button_group>
                            </div>
                            """,
@@ -179,10 +178,12 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
   @square_inset_example compile_component(
                           """
                           <div class="flex items-center gap-4 flex-wrap">
-                            <.button square aria-label="Close"> <:leading><.icon name="hero-x-mark" class="size-4 shrink-0" /></:leading> </.button>
-                            <.button variant="ghost" inset aria-label="Close (inset)"> <:leading><.icon name="hero-x-mark" class="size-4 shrink-0" /></:leading> </.button>
-                            <.button variant="ghost" inset="right" aria-label="Next (inset right)"> <:leading><.icon name="hero-chevron-right" class="size-4 shrink-0" /></:leading> </.button>
-                            <.button variant="subtle" inset="left" aria-label="Previous (inset left)"> <:leading><.icon name="hero-chevron-left" class="size-4 shrink-0" /></:leading> </.button>
+                            <.button icon="hero-x-mark" square aria-label="Close" />
+                            <.button icon="hero-x-mark" variant="ghost" inset aria-label="Close (inset)" />
+                            <.button icon="hero-chevron-right" variant="ghost" inset="right" aria-label="Next (inset right)" />
+                            <.button variant="subtle" inset="left" aria-label="Previous (inset left)">
+                              <:leading><.icon name="hero-chevron-left" class="size-4 shrink-0" /></:leading>
+                            </.button>
                           </div>
                           """,
                           imports: [
@@ -290,13 +291,16 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
           <div class="space-y-4">
             <h3 class="text-xl font-medium">Icons</h3>
             <p class="text-sm text-gray-600">
-              Prefer the named slots <code class="bg-gray-100 px-1 rounded">&lt;:leading&gt;</code>
-              and <code class="bg-gray-100 px-1 rounded">&lt;:trailing&gt;</code>.
-              For convenience, you can pass an icon directly on the slot
-              (e.g., <code class="bg-gray-100 px-1 rounded">&lt;:leading icon="hero-ellipsis-horizontal" /&gt;</code>)
-              or provide arbitrary content inside the slot. Use
+              Use the convenience <code class="bg-gray-100 px-1 rounded">icon</code>
+              attribute to
+              render a leading icon without opening the slot. The named slots
+              <code class="bg-gray-100 px-1 rounded">&lt;:leading&gt;</code>
+              and <code class="bg-gray-100 px-1 rounded">&lt;:trailing&gt;</code>
+              remain available for trailing
+              icons or any custom content (e.g., multiple elements, badges, etc.).
+              Icon-only buttons pair well with the
               <code class="bg-gray-100 px-1 rounded">square</code>
-              for icon-only buttons.
+              attribute.
             </p>
             <.preview id="button-icons" example={@icons_example} />
           </div>

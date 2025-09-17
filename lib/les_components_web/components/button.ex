@@ -27,19 +27,20 @@ defmodule LesComponentsWeb.Components.Button do
       # Primary variant with color
       <.button variant="primary" color="blue">Save</.button>
 
-      # With icons (prefer slots)
-      <.button>
-        <:leading><.icon name="hero-arrow-down-tray" class="size-4 shrink-0" /></:leading>
-        Export
-      </.button>
+      # With icons (leading via convenience attr)
+      <.button icon="hero-arrow-down-tray">Export</.button>
       <.button>
         Options
         <:trailing><.icon name="hero-chevron-down" class="size-4 shrink-0" /></:trailing>
       </.button>
 
       # Icon-only button
-      <.button square aria-label="Close">
-        <:leading><.icon name="hero-x-mark" class="size-4 shrink-0" /></:leading>
+      <.button icon="hero-x-mark" square aria-label="Close" />
+
+      # Slots still supported for custom leading content
+      <.button>
+        <:leading><.icon name="hero-pencil-square" class="size-4 shrink-0" /></:leading>
+        Edit
       </.button>
 
       # Default: no loading (opt-in)
@@ -73,6 +74,7 @@ defmodule LesComponentsWeb.Components.Button do
   attr :color, :string, default: "zinc", doc: "Tailwind color name for primary variant"
   attr :size, :string, default: "base", values: ["base", "sm", "xs"], doc: "Button size"
   # Prefer the named slots for icons. Use leading/trailing slots with `icon` or inner content.
+  attr :icon, :string, default: nil, doc: "Convenience icon name rendered before the label"
 
   attr :square, :boolean, default: false, doc: "Make width equal height"
   attr :inset, :any, default: false, doc: "Negate padding for ghost/subtle (true or side name)"
@@ -131,14 +133,7 @@ defmodule LesComponentsWeb.Components.Button do
       aria-busy={@loading_mode == :on}
       {@rest}
     >
-      <%= if @leading != [] do %>
-        <%= for entry <- @leading do %>
-          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
-          <%= if entry[:inner_block] do %>
-            {render_slot(entry)}
-          <% end %>
-        <% end %>
-      <% end %>
+      <.leading_content entries={@leading} icon={@icon} />
       {render_spinner(assigns)}
       <span :if={@disable_with} class="phx-click-loading:hidden phx-submit-loading:hidden">
         {render_slot(@inner_block)}
@@ -165,14 +160,7 @@ defmodule LesComponentsWeb.Components.Button do
       tabindex={if @loading_mode == :on, do: "-1", else: nil}
       {@rest}
     >
-      <%= if @leading != [] do %>
-        <%= for entry <- @leading do %>
-          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
-          <%= if entry[:inner_block] do %>
-            {render_slot(entry)}
-          <% end %>
-        <% end %>
-      <% end %>
+      <.leading_content entries={@leading} icon={@icon} />
       {render_spinner(assigns)}
       <!-- Normal text (hidden when loading with disable_with) -->
       <span :if={@disable_with} class="phx-click-loading:hidden phx-submit-loading:hidden">
@@ -204,14 +192,7 @@ defmodule LesComponentsWeb.Components.Button do
       tabindex={if @loading_mode == :on, do: "-1", else: nil}
       {@rest}
     >
-      <%= if @leading != [] do %>
-        <%= for entry <- @leading do %>
-          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
-          <%= if entry[:inner_block] do %>
-            {render_slot(entry)}
-          <% end %>
-        <% end %>
-      <% end %>
+      <.leading_content entries={@leading} icon={@icon} />
       {render_spinner(assigns)}
       <!-- Normal text (hidden when loading with disable_with) -->
       <span :if={@disable_with} class="phx-click-loading:hidden phx-submit-loading:hidden">
@@ -243,14 +224,7 @@ defmodule LesComponentsWeb.Components.Button do
       tabindex={if @loading_mode == :on, do: "-1", else: nil}
       {@rest}
     >
-      <%= if @leading != [] do %>
-        <%= for entry <- @leading do %>
-          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
-          <%= if entry[:inner_block] do %>
-            {render_slot(entry)}
-          <% end %>
-        <% end %>
-      <% end %>
+      <.leading_content entries={@leading} icon={@icon} />
       {render_spinner(assigns)}
       <!-- Normal text (hidden when loading with disable_with) -->
       <span :if={@disable_with} class="phx-click-loading:hidden phx-submit-loading:hidden">
@@ -277,14 +251,7 @@ defmodule LesComponentsWeb.Components.Button do
       class={@computed_classes}
       {@rest}
     >
-      <%= if @leading != [] do %>
-        <%= for entry <- @leading do %>
-          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
-          <%= if entry[:inner_block] do %>
-            {render_slot(entry)}
-          <% end %>
-        <% end %>
-      <% end %>
+      <.leading_content entries={@leading} icon={@icon} />
       {render_spinner(assigns)}
       {render_slot(@inner_block)}
       <%= if @trailing != [] do %>
@@ -450,6 +417,23 @@ defmodule LesComponentsWeb.Components.Button do
       nil -> :none
       _ -> :none
     end
+  end
+
+  attr :entries, :list, default: []
+  attr :icon, :string, default: nil
+
+  defp leading_content(assigns) do
+    ~H"""
+    <.icon :if={@icon} name={@icon} class="size-4 shrink-0" />
+    <%= if @entries != [] do %>
+      <%= for entry <- @entries do %>
+        <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+        <%= if entry[:inner_block] do %>
+          {render_slot(entry)}
+        <% end %>
+      <% end %>
+    <% end %>
+    """
   end
 
   # Render spinner per loading mode
