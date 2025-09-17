@@ -28,6 +28,7 @@ defmodule LesComponentsWeb.Router do
     live "/docs/components/copy-to-clipboard-button", Docs.Components.CopyToClipboardButtonLive
     live "/docs/components/dialog", Docs.Components.DialogLive
     live "/docs/components/dropdown", Docs.Components.DropdownLive
+    live "/docs/components/sheet", Docs.Components.SheetLive
     live "/docs/components/loading", Docs.Components.LoadingLive
     live "/docs/components/input", Docs.Components.InputLive
     live "/docs/components/popover", Docs.Components.PopoverLive

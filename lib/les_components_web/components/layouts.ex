@@ -10,6 +10,8 @@ defmodule LesComponentsWeb.Layouts do
   # skeleton of your application, namely HTML headers
   # and other static content.
   embed_templates "layouts/*"
+  import LesComponentsWeb.Components.Breadcrumb
+  alias LesComponentsWeb.Components.Sheet
 
   @doc """
   Renders your app layout.
@@ -95,93 +97,177 @@ defmodule LesComponentsWeb.Layouts do
   slot :inner_block, required: true
 
   def documentation(assigns) do
-    ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8 border-b">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">LesComponents</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex flex-column px-1 space-x-4 items-center">
-          <li>
-            <.theme_toggle />
-          </li>
-        </ul>
-      </div>
-    </header>
+    doc_pages = [
+      %{page: "accordion", label: "Accordion", href: ~p"/docs/components/accordion"},
+      %{page: "alert", label: "Alert", href: ~p"/docs/components/alert"},
+      %{page: "avatar", label: "Avatar", href: ~p"/docs/components/avatar"},
+      %{page: "badge", label: "Badge", href: ~p"/docs/components/badge"},
+      %{page: "breadcrumb", label: "Breadcrumb", href: ~p"/docs/components/breadcrumb"},
+      %{page: "button", label: "Button", href: ~p"/docs/components/button"},
+      %{page: "card", label: "Card", href: ~p"/docs/components/card"},
+      %{
+        page: "copy_to_clipboard_button",
+        label: "Copy to Clipboard Button",
+        href: ~p"/docs/components/copy-to-clipboard-button"
+      },
+      %{page: "dialog", label: "Dialog", href: ~p"/docs/components/dialog"},
+      %{page: "dropdown", label: "Dropdown", href: ~p"/docs/components/dropdown"},
+      %{page: "input", label: "Input", href: ~p"/docs/components/input"},
+      %{page: "loading", label: "Loading", href: ~p"/docs/components/loading"},
+      %{page: "popover", label: "Popover", href: ~p"/docs/components/popover"},
+      %{page: "sheet", label: "Sheet", href: ~p"/docs/components/sheet"},
+      %{page: "separator", label: "Separator", href: ~p"/docs/components/separator"},
+      %{page: "tabs", label: "Tabs", href: ~p"/docs/components/tabs"},
+      %{page: "tooltip", label: "Tooltip", href: ~p"/docs/components/tooltip"}
+    ]
 
-    <div class="flex">
-      <aside class="w-64 h-screen sticky top-0 bg-base-200 border-r border-base-300">
-        <nav class="p-4">
-          <h2 class="text-lg font-semibold mb-4">Components</h2>
-          <ul class="space-y-2">
+    current_doc_page = Enum.find(doc_pages, &(&1.page == assigns.current_page))
+
+    fallback_label =
+      assigns.current_page
+      |> to_string()
+      |> String.replace("-", " ")
+      |> Phoenix.Naming.humanize()
+
+    current_label =
+      case current_doc_page do
+        %{label: label} -> label
+        _ -> fallback_label
+      end
+
+    sheet_id = "docs-nav-sheet"
+
+    assigns =
+      assign(assigns,
+        doc_pages: doc_pages,
+        current_doc_page: current_doc_page,
+        current_label: current_label,
+        sheet_id: sheet_id
+      )
+
+    ~H"""
+    <div class="min-h-screen bg-base-100">
+      <header class="sticky top-0 z-30 border-b border-base-300 bg-base-100 px-4 py-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <.button
+              variant="ghost"
+              size="sm"
+              square
+              icon="hero-bars-3"
+              class="lg:hidden"
+              phx-click={Sheet.open_sheet_js(@sheet_id, :left)}
+              aria-label="Open navigation"
+            />
+
+            <a href={~p"/"} class="flex items-center gap-2">
+              <img src={~p"/images/logo.svg"} width="32" height="32" alt="LesComponents" />
+              <span class="text-sm font-semibold">LesComponents</span>
+            </a>
+
+            <div class="ml-2 hidden flex-col lg:flex">
+              <span class="text-xs uppercase tracking-wide text-base-content/60">Component</span>
+              <span class="text-sm font-medium text-base-content">{@current_label}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <.theme_toggle />
+          </div>
+        </div>
+      </header>
+
+      <Sheet.sheet
+        id={@sheet_id}
+        placement="left"
+        panel_class="w-full max-w-xs border-r border-base-300"
+        content_class="px-4 py-4"
+      >
+        <:header>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-wide text-base-content/60">Components</p>
+              <p class="text-sm font-semibold text-base-content">Documentation</p>
+            </div>
+            <.button
+              variant="ghost"
+              size="sm"
+              square
+              icon="hero-x-mark"
+              phx-click={Sheet.close_sheet_js(@sheet_id, :left)}
+              aria-label="Close navigation"
+            />
+          </div>
+        </:header>
+
+        <nav>
+          <ul class="space-y-1">
             <.doc_nav_item
+              :for={page <- @doc_pages}
               current_page={@current_page}
-              page="accordion"
-              href="/docs/components/accordion"
+              page={page.page}
+              href={page.href}
+              class="text-sm"
             >
-              Accordion
-            </.doc_nav_item>
-            <.doc_nav_item current_page={@current_page} page="alert" href="/docs/components/alert">
-              Alert
-            </.doc_nav_item>
-            <.doc_nav_item current_page={@current_page} page="avatar" href="/docs/components/avatar">
-              Avatar
-            </.doc_nav_item>
-            <.doc_nav_item current_page={@current_page} page="badge" href="/docs/components/badge">
-              Badge
-            </.doc_nav_item>
-            <.doc_nav_item
-              current_page={@current_page}
-              page="breadcrumb"
-              href="/docs/components/breadcrumb"
-            >
-              Breadcrumb
-            </.doc_nav_item>
-            <.doc_nav_item current_page={@current_page} page="button" href="/docs/components/button">
-              Button
-            </.doc_nav_item>
-            <.doc_nav_item current_page={@current_page} page="card" href="/docs/components/card">
-              Card
-            </.doc_nav_item>
-            <.doc_nav_item current_page={@current_page} page="dialog" href="/docs/components/dialog">
-              Dialog
-            </.doc_nav_item>
-            <.doc_nav_item
-              current_page={@current_page}
-              page="dropdown"
-              href="/docs/components/dropdown"
-            >
-              Dropdown
-            </.doc_nav_item>
-            <.doc_nav_item current_page={@current_page} page="input" href="/docs/components/input">
-              Input
-            </.doc_nav_item>
-            <.doc_nav_item current_page={@current_page} page="popover" href="/docs/components/popover">
-              Popover
-            </.doc_nav_item>
-            <.doc_nav_item
-              current_page={@current_page}
-              page="separator"
-              href="/docs/components/separator"
-            >
-              Separator
-            </.doc_nav_item>
-            <.doc_nav_item current_page={@current_page} page="tabs" href="/docs/components/tabs">
-              Tabs
+              {page.label}
             </.doc_nav_item>
           </ul>
         </nav>
-      </aside>
+      </Sheet.sheet>
 
-      <main class="flex-1 p-8">
-        {render_slot(@inner_block)}
-      </main>
+      <div class="lg:flex">
+        <aside class="hidden lg:block lg:w-72 lg:border-r lg:border-base-300 lg:bg-base-200/60 lg:px-4 lg:py-8">
+          <div class="flex items-center gap-2">
+            <p class="text-sm font-semibold text-base-content">Components</p>
+          </div>
+          <nav class="mt-6">
+            <ul class="space-y-1">
+              <.doc_nav_item
+                :for={page <- @doc_pages}
+                current_page={@current_page}
+                page={page.page}
+                href={page.href}
+                class="text-sm"
+              >
+                {page.label}
+              </.doc_nav_item>
+            </ul>
+          </nav>
+        </aside>
+
+        <main class="flex-1">
+          <div class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-10 lg:py-12">
+            <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-2 text-sm">
+                <.button
+                  variant="ghost"
+                  size="sm"
+                  square
+                  icon="hero-bars-3"
+                  class="lg:hidden shrink-0"
+                  phx-click={Sheet.open_sheet_js(@sheet_id, :left)}
+                  aria-label="Open component navigation"
+                />
+
+                <.breadcrumb variant="minimal" class="flex-none !w-auto">
+                  <.breadcrumb_item>Components</.breadcrumb_item>
+                  <.breadcrumb_separator type="chevron" />
+                  <.breadcrumb_item>{@current_label}</.breadcrumb_item>
+                </.breadcrumb>
+              </div>
+
+              <div class="hidden lg:block">
+                <.theme_toggle />
+              </div>
+            </div>
+
+            {render_slot(@inner_block)}
+          </div>
+        </main>
+      </div>
+
+      <.flash_group flash={@flash} />
     </div>
-
-    <.flash_group flash={@flash} />
     """
   end
 
@@ -189,6 +275,7 @@ defmodule LesComponentsWeb.Layouts do
   attr :current_page, :string, required: true
   attr :page, :string, required: true
   attr :href, :string, required: true
+  attr :class, :any, default: []
   slot :inner_block, required: true
 
   defp doc_nav_item(assigns) do
@@ -198,9 +285,10 @@ defmodule LesComponentsWeb.Layouts do
         href={@href}
         class={[
           "block px-3 py-2 rounded-md text-sm transition-colors",
+          @class,
           if(@current_page == @page,
             do: "bg-primary text-primary-content font-medium",
-            else: "hover:bg-base-300"
+            else: "text-base-content/80 hover:bg-base-300 hover:text-base-content"
           )
         ]}
       >
