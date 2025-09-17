@@ -106,7 +106,7 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
                           """
                           <.form for={%{}} as={:demo} phx-submit="save">
                             <.button loading="auto" type="submit" disable_with="Saving…" variant="primary">
-                              <:leading icon="hero-arrow-path" />
+                              <:spinner icon="hero-arrow-path" />
                               Save with disable_with
                             </.button>
                           </.form>

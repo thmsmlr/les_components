@@ -108,7 +108,10 @@ defmodule LesComponentsWeb.Components.Button do
     attr :class, :string, doc: "Additional classes for the trailing icon"
   end
 
-  slot :spinner, doc: "Optional spinner content to render when loading"
+  slot :spinner, doc: "Optional spinner content to render when loading" do
+    attr :icon, :string, doc: "Convenience icon name for spinner"
+    attr :class, :string, doc: "Additional classes for the spinner icon"
+  end
 
   def button(assigns) do
     # Normalize loading mode for API: true | false | :auto | nil
@@ -475,7 +478,16 @@ defmodule LesComponentsWeb.Components.Button do
         if assigns.spinner != [] do
           ~H"""
           <span class={@spinner_classes}>
-            {render_slot(@spinner)}
+            <%= for entry <- @spinner do %>
+              <.icon
+                :if={entry[:icon]}
+                name={entry.icon}
+                class={["size-4 shrink-0 animate-spin", entry[:class]]}
+              />
+              <%= if entry[:inner_block] do %>
+                {render_slot(entry)}
+              <% end %>
+            <% end %>
           </span>
           """
         else
