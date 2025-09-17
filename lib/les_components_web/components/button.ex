@@ -140,18 +140,13 @@ defmodule LesComponentsWeb.Components.Button do
         <% end %>
       <% end %>
       {render_spinner(assigns)}
-      <!-- Normal text (hidden when loading with disable_with) -->
       <span :if={@disable_with} class="phx-click-loading:hidden phx-submit-loading:hidden">
         {render_slot(@inner_block)}
       </span>
-      <!-- Disabled text (shown when loading with disable_with) -->
       <span :if={@disable_with} class="hidden phx-click-loading:inline phx-submit-loading:inline">
         {@disable_with}
       </span>
-      <!-- Fallback for no disable_with -->
-      <span :if={!@disable_with}>
-        {render_slot(@inner_block)}
-      </span>
+      <span :if={!@disable_with} class="contents">{render_slot(@inner_block)}</span>
       <%= if @trailing != [] do %>
         <%= for entry <- @trailing do %>
           <%= if entry[:inner_block] do %>
@@ -188,9 +183,7 @@ defmodule LesComponentsWeb.Components.Button do
         {@disable_with}
       </span>
       <!-- Fallback for no disable_with -->
-      <span :if={!@disable_with}>
-        {render_slot(@inner_block)}
-      </span>
+      <span :if={!@disable_with}>{render_slot(@inner_block)}</span>
       <%= if @trailing != [] do %>
         <%= for entry <- @trailing do %>
           <%= if entry[:inner_block] do %>
@@ -229,9 +222,7 @@ defmodule LesComponentsWeb.Components.Button do
         {@disable_with}
       </span>
       <!-- Fallback for no disable_with -->
-      <span :if={!@disable_with}>
-        {render_slot(@inner_block)}
-      </span>
+      <span :if={!@disable_with}>{render_slot(@inner_block)}</span>
       <%= if @trailing != [] do %>
         <%= for entry <- @trailing do %>
           <%= if entry[:inner_block] do %>
@@ -270,9 +261,7 @@ defmodule LesComponentsWeb.Components.Button do
         {@disable_with}
       </span>
       <!-- Fallback for no disable_with -->
-      <span :if={!@disable_with}>
-        {render_slot(@inner_block)}
-      </span>
+      <span :if={!@disable_with}>{render_slot(@inner_block)}</span>
       <%= if @trailing != [] do %>
         <%= for entry <- @trailing do %>
           <%= if entry[:inner_block] do %>
@@ -329,8 +318,8 @@ defmodule LesComponentsWeb.Components.Button do
 
   def button_group(assigns) do
     ~H"""
-    <div class={["inline-flex", @class]} role="group" {@rest}>
-      <div class="[&>*:not(:first-child)]:border-l-0 [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none [&>*]:focus:z-10">
+    <div class={["flex", @class]} role="group" {@rest}>
+      <div class="inline-flex [&>*:not(:first-child)]:-ml-px [&>*:not(:first-child)]:border-l-0 [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none [&>*]:focus:z-10">
         {render_slot(@inner_block)}
       </div>
     </div>
