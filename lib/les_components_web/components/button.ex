@@ -82,22 +82,32 @@ defmodule LesComponentsWeb.Components.Button do
   # - "auto"   => uncontrolled (spinner + interaction tied to phx-*-loading)
   # - :auto    => uncontrolled (atom form also supported)
   # - nil      => no loading behavior (spinner not rendered)
-  attr :loading, :any, default: nil, doc: "Loading control: true | false | \"auto\" | :auto | nil (default nil)"
+  attr :loading, :any,
+    default: nil,
+    doc: "Loading control: true | false | \"auto\" | :auto | nil (default nil)"
+
   # Allow explicit disabled; also applied automatically when loading == true for <button>
   attr :disabled, :boolean, default: false, doc: "Disable the button explicitly"
-  attr :disable_with, :string, default: nil, doc: "Text to show when button is disabled during loading"
+
+  attr :disable_with, :string,
+    default: nil,
+    doc: "Text to show when button is disabled during loading"
+
   attr :class, :string, default: "", doc: "Additional CSS classes"
   attr :rest, :global, doc: "Additional HTML attributes"
 
   slot :inner_block, doc: "Button content"
+
   slot :leading, doc: "Optional content rendered before the label (e.g., icon)" do
     attr :icon, :string, doc: "Convenience icon name for leading slot"
     attr :class, :string, doc: "Additional classes for the leading icon"
   end
+
   slot :trailing, doc: "Optional content rendered after the label (e.g., icon)" do
     attr :icon, :string, doc: "Convenience icon name for trailing slot"
     attr :class, :string, doc: "Additional classes for the trailing icon"
   end
+
   slot :spinner, doc: "Optional spinner content to render when loading"
 
   def button(assigns) do
@@ -387,18 +397,25 @@ defmodule LesComponentsWeb.Components.Button do
     case color do
       "zinc" ->
         "bg-slate-900 text-slate-50 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200"
+
       "red" ->
         "bg-red-500 text-white hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700"
+
       "blue" ->
         "bg-blue-500 text-white hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700"
+
       "emerald" ->
         "bg-emerald-500 text-white hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+
       "sky" ->
         "bg-sky-500 text-white hover:bg-sky-600 dark:bg-sky-600 dark:hover:bg-sky-700"
+
       "violet" ->
         "bg-violet-500 text-white hover:bg-violet-600 dark:bg-violet-600 dark:hover:bg-violet-700"
+
       "rose" ->
         "bg-rose-500 text-white hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700"
+
       _ ->
         "bg-slate-900 text-slate-50 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200"
     end
@@ -448,7 +465,9 @@ defmodule LesComponentsWeb.Components.Button do
     mode = assigns.loading_mode
 
     cond do
-      mode == :none -> Phoenix.HTML.raw("")
+      mode == :none ->
+        Phoenix.HTML.raw("")
+
       true ->
         spinner_classes = spinner_visibility_classes(mode)
         assigns = assign(assigns, :spinner_classes, spinner_classes)
@@ -467,8 +486,14 @@ defmodule LesComponentsWeb.Components.Button do
             fill="none"
             viewBox="0 0 24 24"
           >
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+            </circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            >
+            </path>
           </svg>
           """
         end
@@ -480,10 +505,6 @@ defmodule LesComponentsWeb.Components.Button do
 
   defp spinner_visibility_classes(:on), do: "inline"
   defp spinner_visibility_classes(_), do: "hidden"
-
-
-
-
 
   # Import the icon component
   defp icon(assigns) do
