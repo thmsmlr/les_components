@@ -129,7 +129,7 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
                           """
                           <div class="flex gap-4 flex-wrap items-center">
                             <.popover class="w-80">
-                              <.button variant="secondary">User Profile</.button>
+                              <.button variant="filled">User Profile</.button>
                               <:content>
                                 <div class="space-y-3">
                                   <div class="flex items-center gap-3">

@@ -1,7 +1,7 @@
 defmodule LesComponentsWeb.Docs.Components.DropdownLive do
   use LesComponentsWeb, :live_view
 
-  import LesComponentsWeb.Components.Dropdown
+  # Compiled examples import the dropdown component directly
   import LesComponentsWeb.Components.Preview
 
   # Compile all examples at compile time with dropdown imports
@@ -139,7 +139,7 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
         <section class="space-y-4">
           <h2 class="text-2xl font-semibold tracking-tight">Examples</h2>
 
-          <.preview id="dropdown-examples" example={@main_example} selected_item={@selected_item} />
+          <.preview id="dropdown-examples" example={@main_example} props={%{selected_item: @selected_item}} />
         </section>
         
     <!-- Installation Section -->

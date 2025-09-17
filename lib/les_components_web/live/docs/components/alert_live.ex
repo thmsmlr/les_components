@@ -307,21 +307,21 @@ defmodule LesComponentsWeb.Docs.Components.AlertLive do
                            <.alert 
                              variant="info" 
                              title="JS Commands Example"
-                             on_close={Phoenix.LiveView.JS.exec("console.log('Alert closed with JS!')")}}
+                             on_close={Phoenix.LiveView.JS.exec("console.log('Alert closed with JS!')")}
                            >
                              This alert uses JS commands for close handling.
                            </.alert>
                            
                            <.alert 
                              variant="success"
-                             on_close={Phoenix.LiveView.JS.exec("alert('Alert was closed!')")}}
+                             on_close={Phoenix.LiveView.JS.exec("alert('Alert was closed!')")}
                            >
                              This will show a browser alert when closed.
                            </.alert>
                            
                            <.alert 
                              variant="warning"
-                             on_close={Phoenix.LiveView.JS.exec("document.body.style.backgroundColor = 'yellow'; setTimeout(() => document.body.style.backgroundColor = '', 1000)")}}
+                             on_close={Phoenix.LiveView.JS.exec("document.body.style.backgroundColor = 'yellow'; setTimeout(() => document.body.style.backgroundColor = '', 1000)")}
                            >
                              This will flash the page yellow when closed.
                            </.alert>
@@ -535,10 +535,12 @@ defmodule LesComponentsWeb.Docs.Components.AlertLive do
             <.preview
               id="dismissible-preview"
               example={@dismissible_example}
-              show_dismissible_alerts={@show_dismissible_alerts}
-              show_alert_1={@show_alert_1}
-              show_alert_2={@show_alert_2}
-              show_alert_3={@show_alert_3}
+              props={%{
+                show_dismissible_alerts: @show_dismissible_alerts,
+                show_alert_1: @show_alert_1,
+                show_alert_2: @show_alert_2,
+                show_alert_3: @show_alert_3
+              }}
             />
           </section>
         </div>

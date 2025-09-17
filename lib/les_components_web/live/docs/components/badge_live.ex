@@ -352,7 +352,7 @@ defmodule LesComponentsWeb.Docs.Components.BadgeLive do
             <.preview
               id="removable-preview"
               example={@removable_example}
-              removed_tags={@removed_tags}
+              props={%{removed_tags: @removed_tags}}
             />
           </section>
           

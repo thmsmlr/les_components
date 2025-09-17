@@ -2,7 +2,7 @@ defmodule LesComponentsWeb.Components.Dialog do
   use Phoenix.Component
 
   import LesComponentsWeb.CoreComponents, only: [icon: 1]
-  alias Phoenix.LiveView.JS
+  # alias Phoenix.LiveView.JS
 
   @doc """
   Renders a dialog (modal) component with shadcn/ui styling and smooth animations.
@@ -36,7 +36,7 @@ defmodule LesComponentsWeb.Components.Dialog do
         </:body>
         <:footer>
           <.button variant="outline" phx-click="cancel">Cancel</.button>
-          <.button variant="destructive" phx-click="confirm">Delete</.button>
+          <.button variant="danger" phx-click="confirm">Delete</.button>
         </:footer>
       </.dialog>
 
@@ -76,6 +76,7 @@ defmodule LesComponentsWeb.Components.Dialog do
 
   slot :close, doc: "Close button slot - renders in top-right corner" do
     attr :class, :string, doc: "Additional CSS classes for close button"
+    attr :phx_click, :any, doc: "Optional click event for the close button (maps to phx-click)"
   end
 
   slot :header, doc: "Header section for titles, descriptions, and header content" do
@@ -158,7 +159,7 @@ defmodule LesComponentsWeb.Components.Dialog do
               Map.get(List.first(@close) || %{}, :class, "")
             ]}
             aria-label="Close dialog"
-            {List.first(@close) |> Map.drop([:class]) |> Map.to_list()}
+            phx-click={List.first(@close) |> Map.get(:phx_click)}
           >
             <.icon name="hero-x-mark" class="h-4 w-4" />
           </button>

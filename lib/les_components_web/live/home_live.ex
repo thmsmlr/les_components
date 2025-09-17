@@ -1,7 +1,7 @@
 defmodule LesComponentsWeb.HomeLive do
   use LesComponentsWeb, :live_view
 
-  import LesComponentsWeb.Components.Dropdown
+  # Removed unused import
 
   def mount(_params, _session, socket) do
     {:ok, assign(socket, selected_item: nil)}

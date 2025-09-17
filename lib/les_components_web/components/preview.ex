@@ -51,7 +51,14 @@ defmodule LesComponentsWeb.Components.Preview do
         |> Enum.map(&"import #{inspect(&1)}")
         |> Enum.join("\n  ")
 
-      # Create module source code
+      # Indent every line of the source to match the heredoc closing indent
+      indented_source =
+        unquote(source)
+        |> String.split("\n", trim: false)
+        |> Enum.map(fn line -> "          " <> line end)
+        |> Enum.join("\n")
+
+      # Create module source code with properly-indented heredoc contents
       module_src = """
       defmodule #{mod_name} do
         use Phoenix.Component
@@ -59,7 +66,7 @@ defmodule LesComponentsWeb.Components.Preview do
 
         def render(assigns) do
           ~H\"\"\"
-          #{unquote(source)}
+#{indented_source}
           \"\"\"
         end
       end
@@ -82,6 +89,9 @@ defmodule LesComponentsWeb.Components.Preview do
   This component takes a map created by `compile_component/1` and renders both the
   live component preview and the raw HEEx source code in a tabbed interface.
 
+  Pass state to the compiled example via the `props` map to avoid attribute validation
+  warnings and keep the API flexible.
+
   ## Examples
 
       # First, compile your component at compile time
@@ -92,20 +102,22 @@ defmodule LesComponentsWeb.Components.Preview do
         </div>
       \"\"\")
 
-      # Then use it in your template
-      <.preview id="my-card" example={@card_example} counter={@counter} name="Phoenix" />
+      # Then use it in your template (preferred API)
+      <.preview id="my-card" example={@card_example} props={%{counter: @counter, name: "Phoenix"}} />
 
       # Or let it auto-generate an ID based on source code hash
-      <.preview example={@card_example} counter={@counter} name="Phoenix" />
+      <.preview example={@card_example} props={%{counter: @counter, name: "Phoenix"}} />
 
   ## Attributes
 
-  - `id`: Optional unique identifier for the tabs component. If not provided, will be auto-generated from source code hash
+  - `id`: Optional unique identifier for the tabs component. If not provided, auto-generated from source code hash
   - `example`: Map returned by `compile_component/1` containing source and compiled module
-  - All other attributes are passed to the compiled component as assigns
+  - `props`: Map of arbitrary assigns forwarded to the compiled example (preferred way to pass state)
+  - Any global HTML attributes are accepted and applied to the outer preview container
   """
   attr :id, :string, default: nil
   attr :example, :map, required: true
+  attr :props, :map, default: %{}
   attr :rest, :global
 
   def preview(assigns) do
@@ -113,10 +125,8 @@ defmodule LesComponentsWeb.Components.Preview do
     id = assigns.id || generate_id_from_source(assigns.example.source)
     assigns = assign(assigns, :computed_id, id)
 
-    component_assigns =
-      assigns
-      |> Map.drop([:id, :example, :computed_id, :__given__, :__changed__])
-      |> Map.merge(Map.get(assigns, :rest, %{}))
+    # Only forward the explicit props map to the compiled example.
+    component_assigns = Map.get(assigns, :props, %{})
 
     rendered_component = assigns.example.mod.render(component_assigns)
     assigns = assign(assigns, :rendered_component, rendered_component)

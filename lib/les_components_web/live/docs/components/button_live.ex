@@ -1,318 +1,564 @@
 defmodule LesComponentsWeb.Docs.Components.ButtonLive do
   use LesComponentsWeb, :live_view
 
+  # Compiled examples import the button component directly
   import LesComponentsWeb.Components.Preview
 
   # Compile all examples at compile time with button imports
-  @variants_example compile_component(
-                      """
-                      <div class="flex gap-4 flex-wrap items-center">
-                        <.button variant="default">Default</.button>
-                        <.button variant="destructive">Destructive</.button>
-                        <.button variant="outline">Outline</.button>
-                        <.button variant="secondary">Secondary</.button>
-                        <.button variant="ghost">Ghost</.button>
-                        <.button variant="link">Link</.button>
-                      </div>
-                      """,
-                      imports: [LesComponentsWeb.Components.Button]
-                    )
-
-  @sizes_example compile_component(
+  @basic_example compile_component(
                    """
-                   <div class="flex gap-4 flex-wrap items-center">
-                     <.button size="sm">Small</.button>
-                     <.button size="default">Default</.button>
-                     <.button size="lg">Large</.button>
-                     <.button size="icon" aria-label="Settings">
-                       <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                       </svg>
-                     </.button>
+                   <div class="flex items-center gap-4 flex-wrap">
+                     <.button>Default (outline)</.button>
+                     <.button variant="primary">Primary</.button>
+                     <.button variant="filled">Filled</.button>
+                     <.button variant="danger">Danger</.button>
+                     <.button variant="ghost">Ghost</.button>
+                     <.button variant="subtle">Subtle</.button>
                    </div>
                    """,
                    imports: [LesComponentsWeb.Components.Button]
                  )
 
-  @states_example compile_component(
+  @colors_example compile_component(
                     """
-                    <div class="space-y-6">
-                      <div>
-                        <h4 class="text-sm font-medium text-gray-700 mb-3">Basic States</h4>
-                        <div class="flex gap-4 flex-wrap items-center">
-                          <.button>Normal</.button>
-                          <.button disabled>Disabled</.button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 class="text-sm font-medium text-gray-700 mb-3">Manual Loading (Controlled)</h4>
-                        <div class="flex gap-4 flex-wrap items-center">
-                          <.button loading={false}>Not Loading</.button>
-                          <.button loading={true}>Loading</.button>
-                          <.button loading={true} loading_text="Saving...">Custom Text</.button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 class="text-sm font-medium text-gray-700 mb-3">Enhanced phx-click-loading</h4>
-                        <div class="flex gap-4 flex-wrap items-center">
-                          <.button loading="phx-click-loading" phx-click="demo_action">
-                            Easy Auto Loading
-                          </.button>
-                          <.button loading="phx-click-loading" loading_text="Saving..." phx-click="demo_action">
-                            Custom Loading Text
-                          </.button>
-                          <.button loading="phx-click-loading" variant="destructive" phx-click="demo_action">
-                            Delete Item
-                          </.button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 class="text-sm font-medium text-gray-700 mb-3">Advanced phx-click-loading (Manual CSS)</h4>
-                        <div class="flex gap-4 flex-wrap items-center">
-                          <.button phx-click="demo_action" class="phx-click-loading:opacity-50 phx-click-loading:cursor-wait">
-                            <span class="phx-click-loading:hidden">Advanced Control</span>
-                            <span class="hidden phx-click-loading:inline-flex phx-click-loading:items-center">
-                              <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                              </svg>
-                              Processing...
-                            </span>
-                          </.button>
-                        </div>
-                      </div>
+                    <div class="flex flex-wrap gap-2">
+                      <.button variant="primary" color="zinc">Zinc</.button>
+                      <.button variant="primary" color="red">Red</.button>
+                      <.button variant="primary" color="emerald">Emerald</.button>
+                      <.button variant="primary" color="sky">Sky</.button>
+                      <.button variant="primary" color="violet">Violet</.button>
+                      <.button variant="primary" color="rose">Rose</.button>
                     </div>
                     """,
                     imports: [LesComponentsWeb.Components.Button]
                   )
 
-  @interactive_example compile_component(
-                         """
-                         <div class="flex gap-4 flex-wrap items-center">
-                           <%= if @clicked_button do %>
-                             <div class="w-full mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
-                               <p class="text-sm text-blue-800">
-                                 <strong>Clicked:</strong> <%= @clicked_button %>
-                               </p>
-                             </div>
-                           <% end %>
+  @sizes_example compile_component(
+                   """
+                   <div class="flex items-center gap-4 flex-wrap">
+                     <.button size="base">Base</.button>
+                     <.button size="sm">Small</.button>
+                     <.button size="xs">Extra small</.button>
+                   </div>
+                   """,
+                   imports: [LesComponentsWeb.Components.Button, LesComponentsWeb.CoreComponents]
+                 )
 
-                           <.button phx-click="button_clicked" phx-value-button="Primary Action">
-                             Primary Action
-                           </.button>
-                           <.button variant="outline" phx-click="button_clicked" phx-value-button="Secondary">
-                             Secondary
-                           </.button>
-                           <.button variant="destructive" phx-click="button_clicked" phx-value-button="Delete">
-                             Delete
-                           </.button>
+  @icons_example compile_component(
+                   """
+                   <div class="flex items-center gap-4 flex-wrap">
+                     <.button square aria-label="More options">
+                       <:leading icon="hero-ellipsis-horizontal" />
+                     </.button>
+                     <.button>
+                       <:leading><.icon name="hero-arrow-down-tray" class="size-4 shrink-0" /></:leading>
+                       Export
+                     </.button>
+                     <.button>
+                       Open
+                       <:trailing><.icon name="hero-chevron-down" class="size-4 shrink-0" /></:trailing>
+                     </.button>
+                     <.button variant="primary">
+                       <:leading><.icon name="hero-plus" class="size-4 shrink-0" /></:leading>
+                       Add Item
+                     </.button>
+                   </div>
+                   """,
+                   imports: [LesComponentsWeb.Components.Button, LesComponentsWeb.CoreComponents]
+                 )
+
+  @loading_example compile_component(
+                     """
+                     <div class="flex items-center gap-4 flex-wrap">
+                       <%= if @clicked_save do %>
+                         <div class="w-full mb-4 p-3 bg-green-50 border border-green-200 rounded-md">
+                           <p class="text-sm text-green-800">
+                             Save button was clicked! The uncontrolled loading state (:auto) was shown during the event.
+                           </p>
                          </div>
-                         """,
-                         imports: [LesComponentsWeb.Components.Button]
-                       )
+                       <% end %>
 
-  @simple_example compile_component(
-                    """
-                    <.button>Click me</.button>
-                    """,
-                    imports: [LesComponentsWeb.Components.Button]
-                  )
+                       <!-- Default: no loading -->
+                       <.button>Default (no loading)</.button>
+
+                       <!-- Uncontrolled (auto) - shows spinner during phx-click/submit -->
+                       <.button loading="auto" phx-click="save" variant="primary">
+                         Uncontrolled (auto)
+                       </.button>
+
+                       <!-- Controlled ON (true) - forced spinner/disabled -->
+                       <.button loading={true} variant="outline">
+                         <:spinner><.icon name="hero-arrow-path" class="size-4 animate-spin" /></:spinner>
+                         Controlled (true)
+                       </.button>
+
+                       <!-- Controlled OFF (false) - explicitly not loading -->
+                       <.button loading={false} variant="outline">Controlled (false)</.button>
+                     </div>
+                     """,
+                     imports: [
+                       LesComponentsWeb.Components.Button,
+                       LesComponentsWeb.CoreComponents
+                     ]
+                   )
+
+  @disable_with_example compile_component(
+                          """
+                          <.form for={%{}} as={:demo} phx-submit="save">
+                            <.button loading="auto" type="submit" disable_with="Saving…" variant="primary">
+                              <:leading icon="hero-arrow-path" />
+                              Save with disable_with
+                            </.button>
+                          </.form>
+                          """,
+                          imports: [
+                            LesComponentsWeb.Components.Button,
+                            LesComponentsWeb.CoreComponents
+                          ]
+                        )
+
+  @links_example compile_component(
+                   """
+                   <div class="flex items-center gap-4 flex-wrap">
+                     <.button href="https://example.com">
+                       External Link
+                       <:trailing><.icon name="hero-arrow-up-right" class="size-4 shrink-0" /></:trailing>
+                     </.button>
+                     <.button navigate="/docs/components/dropdown" variant="primary">View Dropdown Docs</.button>
+                     <.button patch="/docs/components/button?demo=patch" variant="ghost">
+                       <:leading><.icon name="hero-arrow-path" class="size-4 shrink-0" /></:leading>
+                       Patch Demo
+                     </.button>
+                   </div>
+                   """,
+                   imports: [LesComponentsWeb.Components.Button, LesComponentsWeb.CoreComponents]
+                 )
+
+  @full_width_example compile_component(
+                        """
+                        <div class="w-full max-w-sm">
+                          <.button variant="primary" class="w-full">
+                            <:leading><.icon name="hero-arrow-path" class="size-4 shrink-0" /></:leading>
+                            Send invite
+                          </.button>
+                        </div>
+                        """,
+                        imports: [
+                          LesComponentsWeb.Components.Button,
+                          LesComponentsWeb.CoreComponents
+                        ]
+                      )
 
   @button_groups_example compile_component(
                            """
-                           <div class="space-y-8">
-                             <div>
-                               <h4 class="text-sm font-medium text-gray-700 mb-3">Horizontal Button Group</h4>
-                               <.button_group>
-                                 <.button variant="outline">Left</.button>
-                                 <.button variant="outline">Center</.button>
-                                 <.button variant="outline">Right</.button>
-                               </.button_group>
-                             </div>
+                           <div class="space-y-4">
+                             <.button_group>
+                               <.button>Oldest</.button>
+                               <.button>Newest</.button>
+                               <.button>Top</.button>
+                             </.button_group>
 
-                             <div>
-                               <h4 class="text-sm font-medium text-gray-700 mb-3">Vertical Button Group</h4>
-                               <.button_group orientation="vertical">
-                                 <.button variant="outline">Top</.button>
-                                 <.button variant="outline">Middle</.button>
-                                 <.button variant="outline">Bottom</.button>
-                               </.button_group>
-                             </div>
+                             <.button_group>
+                               <.button square aria-label="Left align"> <:leading><.icon name="hero-bars-3-bottom-left" class="size-4 shrink-0" /></:leading> </.button>
+                               <.button square aria-label="Center align"> <:leading><.icon name="hero-bars-3" class="size-4 shrink-0" /></:leading> </.button>
+                               <.button square aria-label="Right align"> <:leading><.icon name="hero-bars-3-bottom-right" class="size-4 shrink-0" /></:leading> </.button>
+                             </.button_group>
 
-                             <div>
-                               <h4 class="text-sm font-medium text-gray-700 mb-3">Mixed Variants Group</h4>
-                               <.button_group>
-                                 <.button variant="secondary">Edit</.button>
-                                 <.button variant="secondary">View</.button>
-                                 <.button variant="destructive">Delete</.button>
-                               </.button_group>
-                             </div>
-
-                             <div>
-                               <h4 class="text-sm font-medium text-gray-700 mb-3">Icon Button Group</h4>
-                               <.button_group>
-                                 <.button variant="outline" size="icon" aria-label="Bold">
-                                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 4h8a4 4 0 1 1 0 8H6z" />
-                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12h9a4 4 0 1 1 0 8H6z" />
-                                   </svg>
-                                 </.button>
-                                 <.button variant="outline" size="icon" aria-label="Italic">
-                                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 4h-9m4 16H5m4-8h6m-5 4h6" />
-                                   </svg>
-                                 </.button>
-                                 <.button variant="outline" size="icon" aria-label="Underline">
-                                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 19h12M8 4v8a4 4 0 1 0 8 0V4" />
-                                   </svg>
-                                 </.button>
-                               </.button_group>
-                             </div>
-
-                             <div>
-                               <h4 class="text-sm font-medium text-gray-700 mb-3">Button Group with Dropdown</h4>
-                               <.button_group>
-                                 <.button variant="outline">New</.button>
-                                 <.button variant="outline">Save</.button>
-                                 <.dropdown id="actions-dropdown" class="inline-flex">
-                                   <:trigger>
-                                     <.button variant="outline">
-                                       Actions
-                                       <svg class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                       </svg>
-                                     </.button>
-                                   </:trigger>
-                                   <.dropdown_item>Export</.dropdown_item>
-                                   <.dropdown_item>Import</.dropdown_item>
-                                   <.dropdown_separator />
-                                   <.dropdown_item>Settings</.dropdown_item>
-                                 </.dropdown>
-                               </.button_group>
-                             </div>
-
-                             <div>
-                               <h4 class="text-sm font-medium text-gray-700 mb-3">Split Button with Dropdown</h4>
-                               <.button_group>
-                                 <.button variant="default">Deploy Now</.button>
-                                 <.dropdown id="deploy-options-dropdown" class="inline-flex">
-                                   <:trigger>
-                                     <.button variant="default" size="icon" aria-label="Deploy options">
-                                       <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                       </svg>
-                                     </.button>
-                                   </:trigger>
-                                   <.dropdown_item>Deploy to Staging</.dropdown_item>
-                                   <.dropdown_item>Deploy to Production</.dropdown_item>
-                                   <.dropdown_separator />
-                                   <.dropdown_item>Rollback</.dropdown_item>
-                                 </.dropdown>
-                               </.button_group>
-                             </div>
+                             <.button_group>
+                               <.button variant="primary"> <:leading><.icon name="hero-arrow-path" class="size-4 shrink-0" /></:leading> New product </.button>
+                               <.button square variant="primary" aria-label="More options"> <:leading><.icon name="hero-chevron-down" class="size-4 shrink-0" /></:leading> </.button>
+                             </.button_group>
                            </div>
                            """,
                            imports: [
                              LesComponentsWeb.Components.Button,
-                             LesComponentsWeb.Components.Dropdown
+                             LesComponentsWeb.CoreComponents
                            ]
                          )
 
+  @square_inset_example compile_component(
+                          """
+                          <div class="flex items-center gap-4 flex-wrap">
+                            <.button square aria-label="Close"> <:leading><.icon name="hero-x-mark" class="size-4 shrink-0" /></:leading> </.button>
+                            <.button variant="ghost" inset aria-label="Close (inset)"> <:leading><.icon name="hero-x-mark" class="size-4 shrink-0" /></:leading> </.button>
+                            <.button variant="ghost" inset="right" aria-label="Next (inset right)"> <:leading><.icon name="hero-chevron-right" class="size-4 shrink-0" /></:leading> </.button>
+                            <.button variant="subtle" inset="left" aria-label="Previous (inset left)"> <:leading><.icon name="hero-chevron-left" class="size-4 shrink-0" /></:leading> </.button>
+                          </div>
+                          """,
+                          imports: [
+                            LesComponentsWeb.Components.Button,
+                            LesComponentsWeb.CoreComponents
+                          ]
+                        )
+
   def mount(_params, _session, socket) do
     {:ok,
-     socket
-     |> assign(:clicked_button, nil)
-     |> assign(:page_title, "Button Component")
-     |> assign(:simple_example, @simple_example)
-     |> assign(:variants_example, @variants_example)
-     |> assign(:sizes_example, @sizes_example)
-     |> assign(:states_example, @states_example)
-     |> assign(:interactive_example, @interactive_example)
-     |> assign(:button_groups_example, @button_groups_example)}
+     assign(socket,
+       clicked_save: false,
+       basic_example: @basic_example,
+       colors_example: @colors_example,
+       sizes_example: @sizes_example,
+       icons_example: @icons_example,
+       loading_example: @loading_example,
+       disable_with_example: @disable_with_example,
+       links_example: @links_example,
+       full_width_example: @full_width_example,
+       button_groups_example: @button_groups_example,
+       square_inset_example: @square_inset_example
+     )}
   end
 
-  def handle_event("button_clicked", %{"button" => button_name}, socket) do
-    {:noreply, assign(socket, :clicked_button, button_name)}
+  def handle_event("save", _params, socket) do
+    # Simulate some processing time to show loading state
+    Process.sleep(1000)
+    {:noreply, assign(socket, clicked_save: true)}
   end
 
-  def handle_event("demo_action", _params, socket) do
-    # Simulate some async work
-    Process.sleep(1500)
-    {:noreply, socket}
+  def handle_event("save_no_loading", _params, socket) do
+    # Simulate some processing time but no loading indicator
+    Process.sleep(1000)
+    {:noreply, assign(socket, clicked_save: true)}
   end
 
   def render(assigns) do
     ~H"""
     <Layouts.documentation flash={@flash} current_page="button">
-      <div class="max-w-6xl mx-auto">
-        <div class="mb-8">
-          <h1 class="text-4xl font-bold text-gray-900 mb-4">Button</h1>
-          <p class="text-lg text-gray-600 mb-6">
-            Displays a clickable button component with multiple variants, sizes, and states following shadcn/ui design patterns.
+      <div class="max-w-4xl mx-auto p-6 space-y-8">
+        <div class="space-y-2">
+          <h1 class="text-3xl font-bold tracking-tight">Button</h1>
+          <p class="text-lg text-muted-foreground">
+            A versatile button component with variants, sizes, icons, and controlled/uncontrolled loading states for Phoenix LiveView.
           </p>
         </div>
+        
+    <!-- Examples Section -->
+        <section class="space-y-4">
+          <h2 class="text-2xl font-semibold tracking-tight">Examples</h2>
+          <.preview id="button-variants" example={@basic_example} />
+        </section>
+        
+    <!-- Installation Section -->
+        <section class="space-y-4">
+          <h2 class="text-2xl font-semibold tracking-tight">Installation</h2>
+          <div class="space-y-4">
+            <p class="text-gray-600">
+              Copy and paste the following code into your project.
+            </p>
 
-        <div class="space-y-12">
-          <!-- Basic Example -->
-          <section>
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Basic Example</h2>
-            <.preview id="basic-example" example={@simple_example} />
-          </section>
+            <div class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto">
+              <pre class="text-sm"><code phx-no-curly-interpolation>import LesComponentsWeb.Components.Button</code></pre>
+            </div>
+          </div>
+        </section>
+        
+    <!-- Usage Section -->
+        <section class="space-y-6">
+          <h2 class="text-2xl font-semibold tracking-tight">Usage</h2>
           
     <!-- Variants -->
-          <section>
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Variants</h2>
-            <p class="text-gray-600 mb-6">
-              Different visual styles for various use cases and contexts.
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Variants</h3>
+            <p class="text-sm text-gray-600">
+              Use the <code class="bg-gray-100 px-1 rounded">variant</code>
+              attribute to change the visual appearance.
             </p>
-            <.preview id="variants-preview" example={@variants_example} />
-          </section>
+            <.preview id="button-variants-detail" example={@basic_example} />
+          </div>
+          
+    <!-- Colors -->
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Colors (Primary Variant)</h3>
+            <p class="text-sm text-gray-600">
+              The <code class="bg-gray-100 px-1 rounded">color</code>
+              attribute only affects the <code class="bg-gray-100 px-1 rounded">primary</code>
+              variant.
+            </p>
+            <.preview id="button-colors" example={@colors_example} />
+          </div>
           
     <!-- Sizes -->
-          <section>
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Sizes</h2>
-            <p class="text-gray-600 mb-6">
-              Different sizes for various layout needs and visual hierarchy.
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Sizes</h3>
+            <p class="text-sm text-gray-600">
+              Available sizes: <code class="bg-gray-100 px-1 rounded">base</code>
+              (default), <code class="bg-gray-100 px-1 rounded">sm</code>, and <code class="bg-gray-100 px-1 rounded">xs</code>.
             </p>
-            <.preview id="sizes-preview" example={@sizes_example} />
-          </section>
+            <.preview id="button-sizes" example={@sizes_example} />
+          </div>
           
-    <!-- States -->
-          <section>
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">States</h2>
-            <p class="text-gray-600 mb-6">
-              Different button states including disabled and loading.
+    <!-- Icons -->
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Icons</h3>
+            <p class="text-sm text-gray-600">
+              Prefer the named slots <code class="bg-gray-100 px-1 rounded">&lt;:leading&gt;</code>
+              and <code class="bg-gray-100 px-1 rounded">&lt;:trailing&gt;</code>.
+              For convenience, you can pass an icon directly on the slot
+              (e.g., <code class="bg-gray-100 px-1 rounded">&lt;:leading icon="hero-ellipsis-horizontal" /&gt;</code>)
+              or provide arbitrary content inside the slot. Use
+              <code class="bg-gray-100 px-1 rounded">square</code>
+              for icon-only buttons.
             </p>
-            <.preview id="states-preview" example={@states_example} />
-          </section>
+            <.preview id="button-icons" example={@icons_example} />
+          </div>
           
-    <!-- Interactive -->
-          <section>
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Interactive Example</h2>
-            <p class="text-gray-600 mb-6">
-              Buttons with LiveView event handlers that respond to clicks.
+    <!-- Loading States -->
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Loading States</h3>
+            <p class="text-sm text-gray-600">
+              Loading is opt-in. Use <code class="bg-gray-100 px-1 rounded">loading="auto"</code>
+              for LiveView-driven loading,
+              or control explicitly with <code class="bg-gray-100 px-1 rounded">loading={true}</code>
+              / <code class="bg-gray-100 px-1 rounded">loading={false}</code>.
+              Add <code class="bg-gray-100 px-1 rounded">disable_with</code>
+              to customize the loading text.
             </p>
             <.preview
-              id="interactive-preview"
-              example={@interactive_example}
-              clicked_button={@clicked_button}
+              id="button-loading"
+              example={@loading_example}
+              props={%{clicked_save: @clicked_save}}
             />
-          </section>
+            <div class="text-sm text-gray-600">
+              <p class="mt-4">
+                Add <code class="bg-gray-100 px-1 rounded">disable_with</code>
+                to show custom text during loading while preserving the spinner:
+              </p>
+            </div>
+            <.preview id="button-disable-with" example={@disable_with_example} />
+          </div>
+          
+    <!-- Links -->
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">As Links</h3>
+            <p class="text-sm text-gray-600">
+              Use <code class="bg-gray-100 px-1 rounded">href</code>
+              for external links, <code class="bg-gray-100 px-1 rounded">navigate</code>
+              for LiveView navigation, or <code class="bg-gray-100 px-1 rounded">patch</code>
+              for LiveView patches.
+            </p>
+            <.preview id="button-links" example={@links_example} />
+          </div>
+          
+    <!-- Full Width -->
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Full Width</h3>
+            <p class="text-sm text-gray-600">
+              Use <code class="bg-gray-100 px-1 rounded">class="w-full"</code> for full-width buttons.
+            </p>
+            <.preview id="button-full-width" example={@full_width_example} />
+          </div>
           
     <!-- Button Groups -->
-          <section>
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Button Groups</h2>
-            <p class="text-gray-600 mb-6">
-              Group related buttons together with seamless borders and consistent styling. Supports both horizontal and vertical orientations.
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Button Groups</h3>
+            <p class="text-sm text-gray-600">
+              Group related buttons using
+              <code class="bg-gray-100 px-1 rounded">&lt;.button_group&gt;</code>
+              for shared borders.
             </p>
-            <.preview id="button-groups-preview" example={@button_groups_example} />
-          </section>
-        </div>
+            <.preview id="button-groups" example={@button_groups_example} />
+          </div>
+          
+    <!-- Square and Inset -->
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Square and Inset</h3>
+            <p class="text-sm text-gray-600">
+              Use <code class="bg-gray-100 px-1 rounded">square</code>
+              for equal width/height and <code class="bg-gray-100 px-1 rounded">inset</code>
+              to negate padding on ghost/subtle variants.
+            </p>
+            <.preview id="button-square-inset" example={@square_inset_example} />
+          </div>
+        </section>
+        
+    <!-- API Reference -->
+        <section class="space-y-6">
+          <h2 class="text-2xl font-semibold tracking-tight">API Reference</h2>
+          
+    <!-- Button Component -->
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Button</h3>
+            <div class="border rounded-lg overflow-hidden">
+              <table class="w-full text-sm">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Prop</th>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Type</th>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Default</th>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Description</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-sm">as</td>
+                    <td class="px-4 py-3 text-gray-600">atom</td>
+                    <td class="px-4 py-3 text-gray-600">:button</td>
+                    <td class="px-4 py-3 text-gray-600">HTML tag to render (:button, :a, :div)</td>
+                  </tr>
+                  <tr class="bg-gray-50">
+                    <td class="px-4 py-3 font-mono text-sm">href</td>
+                    <td class="px-4 py-3 text-gray-600">string</td>
+                    <td class="px-4 py-3 text-gray-600">nil</td>
+                    <td class="px-4 py-3 text-gray-600">External link URL (renders as anchor)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-sm">navigate</td>
+                    <td class="px-4 py-3 text-gray-600">string</td>
+                    <td class="px-4 py-3 text-gray-600">nil</td>
+                    <td class="px-4 py-3 text-gray-600">LiveView navigation path</td>
+                  </tr>
+                  <tr class="bg-gray-50">
+                    <td class="px-4 py-3 font-mono text-sm">patch</td>
+                    <td class="px-4 py-3 text-gray-600">string</td>
+                    <td class="px-4 py-3 text-gray-600">nil</td>
+                    <td class="px-4 py-3 text-gray-600">LiveView patch path</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-sm">variant</td>
+                    <td class="px-4 py-3 text-gray-600">string</td>
+                    <td class="px-4 py-3 text-gray-600">"outline"</td>
+                    <td class="px-4 py-3 text-gray-600">
+                      Visual variant (outline, primary, filled, danger, ghost, subtle)
+                    </td>
+                  </tr>
+                  <tr class="bg-gray-50">
+                    <td class="px-4 py-3 font-mono text-sm">color</td>
+                    <td class="px-4 py-3 text-gray-600">string</td>
+                    <td class="px-4 py-3 text-gray-600">"zinc"</td>
+                    <td class="px-4 py-3 text-gray-600">Tailwind color name for primary variant</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-sm">size</td>
+                    <td class="px-4 py-3 text-gray-600">string</td>
+                    <td class="px-4 py-3 text-gray-600">"base"</td>
+                    <td class="px-4 py-3 text-gray-600">Button size (base, sm, xs)</td>
+                  </tr>
+
+                  <tr class="bg-gray-50">
+                    <td class="px-4 py-3 font-mono text-sm">square</td>
+                    <td class="px-4 py-3 text-gray-600">boolean</td>
+                    <td class="px-4 py-3 text-gray-600">false</td>
+                    <td class="px-4 py-3 text-gray-600">Make width equal height</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-sm">loading</td>
+                    <td class="px-4 py-3 text-gray-600">true | false | "auto" | :auto | nil</td>
+                    <td class="px-4 py-3 text-gray-600">nil</td>
+                    <td class="px-4 py-3 text-gray-600">
+                      Loading control: controlled on/off (true/false), uncontrolled ("auto" or :auto), or none (nil)
+                    </td>
+                  </tr>
+                  <tr class="bg-gray-50">
+                    <td class="px-4 py-3 font-mono text-sm">disable_with</td>
+                    <td class="px-4 py-3 text-gray-600">string</td>
+                    <td class="px-4 py-3 text-gray-600">nil</td>
+                    <td class="px-4 py-3 text-gray-600">
+                      Text to show when button is disabled during loading
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+    <!-- Slots -->
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Slots</h3>
+            <div class="border rounded-lg overflow-hidden">
+              <table class="w-full text-sm">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Slot</th>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Required</th>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Description</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-sm">leading</td>
+                    <td class="px-4 py-3 text-gray-600">No</td>
+                    <td class="px-4 py-3 text-gray-600">
+                      Content before the label (e.g., icon). Supports
+                      <code class="bg-gray-100 px-1 rounded">icon</code>
+                      and <code class="bg-gray-100 px-1 rounded">class</code>
+                      attributes.
+                    </td>
+                  </tr>
+                  <tr class="bg-gray-50">
+                    <td class="px-4 py-3 font-mono text-sm">trailing</td>
+                    <td class="px-4 py-3 text-gray-600">No</td>
+                    <td class="px-4 py-3 text-gray-600">
+                      Content after the label (e.g., icon). Supports
+                      <code class="bg-gray-100 px-1 rounded">icon</code>
+                      and <code class="bg-gray-100 px-1 rounded">class</code>
+                      attributes.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-sm">spinner</td>
+                    <td class="px-4 py-3 text-gray-600">No</td>
+                    <td class="px-4 py-3 text-gray-600">
+                      Optional content rendered when loading (overrides default spinner)
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+    <!-- Button Group Component -->
+          <div class="space-y-4">
+            <h3 class="text-xl font-medium">Button Group</h3>
+            <div class="border rounded-lg overflow-hidden">
+              <table class="w-full text-sm">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Prop</th>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Type</th>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Default</th>
+                    <th class="px-4 py-3 text-left font-medium text-gray-900">Description</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-sm">class</td>
+                    <td class="px-4 py-3 text-gray-600">string</td>
+                    <td class="px-4 py-3 text-gray-600">""</td>
+                    <td class="px-4 py-3 text-gray-600">Additional CSS classes</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        
+    <!-- Accessibility -->
+        <section class="space-y-4">
+          <h2 class="text-2xl font-semibold tracking-tight">Accessibility</h2>
+          <div class="prose max-w-none text-gray-600">
+            <ul class="space-y-2">
+              <li>• Uses semantic HTML (&lt;button&gt; or &lt;a&gt; as appropriate)</li>
+              <li>• Proper keyboard navigation support</li>
+              <li>• Focus-visible ring for keyboard users</li>
+              <li>• Automatic disabled state handling</li>
+              <li>• Use aria-label on icon-only buttons</li>
+              <li>• Loading states preserve button accessibility</li>
+            </ul>
+          </div>
+        </section>
+        
+    <!-- Notes -->
+        <section class="space-y-4">
+          <h2 class="text-2xl font-semibold tracking-tight">Notes</h2>
+          <div class="prose max-w-none text-gray-600">
+            <ul class="space-y-2">
+              <li>• No icon-* sizes - use base/sm/xs with square for icon-only buttons</li>
+              <li>• Color attribute only affects the primary variant</li>
+              <li>• Uncontrolled loading (:auto) works with phx-click and phx-submit</li>
+              <li>• Button groups handle border management automatically</li>
+              <li>• Inset utility only applies to ghost and subtle variants</li>
+            </ul>
+          </div>
+        </section>
       </div>
     </Layouts.documentation>
     """

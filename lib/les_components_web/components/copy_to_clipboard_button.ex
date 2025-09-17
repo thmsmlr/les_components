@@ -1,6 +1,5 @@
 defmodule LesComponentsWeb.Components.CopyToClipboardButton do
   use Phoenix.Component
-  import Phoenix.LiveView, only: [assign: 3]
 
   import LesComponentsWeb.Components.Button
 
@@ -96,9 +95,9 @@ defmodule LesComponentsWeb.Components.CopyToClipboardButton do
       class={@class}
       aria-label={@label || "Copy to clipboard"}
       phx-hook=".CopyClipboard"
-      icon={@icon}
       {@rest}
     >
+      <:leading><.icon name={@icon} /></:leading>
       <%= if @label do %>
         <span class="copy-idle-content flex items-center">
           <span class="ml-2">{@label}</span>
@@ -224,4 +223,7 @@ defmodule LesComponentsWeb.Components.CopyToClipboardButton do
     </script>
     """
   end
+
+  # Import the icon component locally
+  defp icon(assigns), do: LesComponentsWeb.CoreComponents.icon(assigns)
 end

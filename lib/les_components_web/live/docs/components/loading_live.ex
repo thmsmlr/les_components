@@ -293,7 +293,7 @@ defmodule LesComponentsWeb.Docs.Components.LoadingLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={nil}>
+    <Layouts.app flash={@flash} current_scope={%{}}>
       <div class="max-w-6xl mx-auto px-4 py-8">
         <div class="mb-8">
           <h1 class="text-4xl font-bold text-gray-900 mb-4">Loading</h1>

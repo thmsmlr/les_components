@@ -185,9 +185,7 @@ defmodule LesComponentsWeb.Layouts do
     """
   end
 
-  @doc """
-  Renders a navigation item for the documentation sidebar.
-  """
+  # Private helper for the documentation sidebar
   attr :current_page, :string, required: true
   attr :page, :string, required: true
   attr :href, :string, required: true

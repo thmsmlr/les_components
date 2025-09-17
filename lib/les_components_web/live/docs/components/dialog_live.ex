@@ -19,7 +19,7 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
                        </:header>
                        <:footer>
                          <.button variant="outline" phx-click="hide_basic_dialog">Cancel</.button>
-                         <.button variant="destructive" phx-click="confirm_action">Continue</.button>
+                         <.button variant="danger" phx-click="confirm_action">Continue</.button>
                        </:footer>
                      </.dialog>
                    </div>
@@ -143,7 +143,7 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
                         </div>
 
                         <.dialog :if={@show_close_button_dialog} id="close-button-dialog">
-                          <:close phx-click="hide_close_button_dialog" />
+                          <:close phx_click="hide_close_button_dialog" />
                           <:header>
                             <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-50">Dialog with Close Button</h2>
                             <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -214,7 +214,7 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
                     <.button phx-click="show_form_dialog">Edit Profile</.button>
                     
                     <.dialog :if={@show_form_dialog} id="form-dialog" size="lg">
-                      <:close phx-click="hide_form_dialog" />
+                      <:close phx_click="hide_form_dialog" />
                       <:header>
                         <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-50">Edit Profile</h2>
                         <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -459,7 +459,7 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
             <.preview
               id="simple-example"
               example={@simple_example}
-              show_simple_dialog={@show_simple_dialog}
+              props={%{show_simple_dialog: @show_simple_dialog}}
             />
           </section>
           
@@ -472,7 +472,7 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
             <.preview
               id="basic-preview"
               example={@basic_example}
-              show_basic_dialog={@show_basic_dialog}
+              props={%{show_basic_dialog: @show_basic_dialog}}
             />
           </section>
           
@@ -485,10 +485,12 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
             <.preview
               id="sizes-preview"
               example={@sizes_example}
-              show_small_dialog={@show_small_dialog}
-              show_medium_dialog={@show_medium_dialog}
-              show_large_dialog={@show_large_dialog}
-              show_xl_dialog={@show_xl_dialog}
+              props={%{
+                show_small_dialog: @show_small_dialog,
+                show_medium_dialog: @show_medium_dialog,
+                show_large_dialog: @show_large_dialog,
+                show_xl_dialog: @show_xl_dialog
+              }}
             />
           </section>
           
@@ -501,9 +503,11 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
             <.preview
               id="features-preview"
               example={@features_example}
-              show_close_button_dialog={@show_close_button_dialog}
-              show_no_backdrop_dialog={@show_no_backdrop_dialog}
-              show_scrollable_dialog={@show_scrollable_dialog}
+              props={%{
+                show_close_button_dialog: @show_close_button_dialog,
+                show_no_backdrop_dialog: @show_no_backdrop_dialog,
+                show_scrollable_dialog: @show_scrollable_dialog
+              }}
             />
           </section>
           
@@ -516,7 +520,7 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
             <.preview
               id="form-preview"
               example={@form_example}
-              show_form_dialog={@show_form_dialog}
+              props={%{show_form_dialog: @show_form_dialog}}
             />
           </section>
         </div>

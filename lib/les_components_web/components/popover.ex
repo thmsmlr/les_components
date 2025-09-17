@@ -44,7 +44,7 @@ defmodule LesComponentsWeb.Components.Popover do
       </.popover>
 
   """
-  attr :placement, :string, default: "bottom", values: ~w(top right bottom left)
+  attr :placement, :string, default: "bottom"
   attr :class, :string, default: "", doc: "Additional CSS classes for popover content"
   attr :id, :string, default: "", doc: "Optional ID for the hook container"
 

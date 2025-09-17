@@ -1,420 +1,492 @@
 defmodule LesComponentsWeb.Components.Button do
   use Phoenix.Component
 
-  # Import the icon component from core components
-  import LesComponentsWeb.CoreComponents, only: [icon: 1]
-
   @doc """
-  Renders a button component with shadcn/ui styling and LiveView integration.
+  Renders a semantic button component with support for variants, sizes, icons, and loading states.
 
-  This component provides a flexible button interface with multiple variants, sizes,
-  and states. It supports both regular buttons and link buttons with proper
-  accessibility and interaction patterns.
+  This component renders a semantic `<button>` by default but switches to `<a>` when linking.
+  It supports visual variants, color palette, sizes, icons, and loading states (controlled or
+  LiveView-driven via `phx-*-loading`).
 
-  ## Variants
-  - `:default` - Primary button with solid background
-  - `:destructive` - Danger/delete actions with red styling
-  - `:outline` - Outlined button with transparent background
-  - `:secondary` - Secondary button with muted styling
-  - `:ghost` - Minimal button with no background
-  - `:link` - Text-only button that looks like a link
-
-  ## Sizes
-  - `:sm` - Small button for compact spaces
-  - `:default` - Standard size for most use cases
-  - `:lg` - Large button for prominent actions
-  - `:icon` - Square button optimized for icons
+  ## Features
+  - Semantic HTML (button/anchor based on usage)
+  - Visual variants: outline, primary, filled, danger, ghost, subtle
+  - Color palette for primary variant (Tailwind colors)
+  - Standard sizes: base, sm, xs
+  - Icon support via named slots or convenience props
+  - Loading states: controlled and LiveView-driven (uncontrolled)
+  - Square layout for icon-only buttons
+  - Inset utility for ghost/subtle variants
+  - Button groups for related actions
 
   ## Examples
 
       # Basic button
       <.button>Click me</.button>
 
-      # Destructive action
-      <.button variant="destructive" phx-click="delete_item">
-        Delete
+      # Primary variant with color
+      <.button variant="primary" color="blue">Save</.button>
+
+      # With icons (prefer slots)
+      <.button>
+        <:leading><.icon name="hero-arrow-down-tray" class="size-4 shrink-0" /></:leading>
+        Export
       </.button>
-
-      # Outline button with custom styling
-      <.button variant="outline" size="lg" class="w-full">
-        Large outline button
-      </.button>
-
-      # Button as link
-      <.button variant="link" href="/profile">
-        Go to profile
-      </.button>
-
-      # Disabled button
-      <.button disabled>
-        Can't click
-      </.button>
-
-      # Manual loading state with circle spinner
-      <.button loading={true} loading_text="Saving...">Save Changes</.button>
-
-      # Easy phx-click-loading with circle spinner (auto-generates the UI)
-      <.button loading="phx-click-loading" phx-click="save">Save Changes</.button>
-
-      # Advanced phx-click-loading with custom loading text
-      <.button loading="phx-click-loading" loading_text="Saving..." phx-click="save">
-        Save Changes
+      <.button>
+        Options
+        <:trailing><.icon name="hero-chevron-down" class="size-4 shrink-0" /></:trailing>
       </.button>
 
       # Icon-only button
-      <.button variant="ghost" size="icon" aria-label="Settings">
-        <.icon name="hero-cog-6-tooth" class="h-4 w-4" />
+      <.button square aria-label="Close">
+        <:leading><.icon name="hero-x-mark" class="size-4 shrink-0" /></:leading>
       </.button>
 
+      # Default: no loading (opt-in)
+      <.button>Save</.button>
+
+      # Uncontrolled loading (LiveView-driven)
+      <.button loading="auto" phx-click="save">Save</.button>
+      <.button loading="auto" type="submit">Save</.button>
+
+      # Controlled loading ON/OFF
+      <.button loading={true}>Saving…</.button>
+      <.button loading={false}>Idle</.button>
+
+      # As links
+      <.button href="https://example.com">External</.button>
+      <.button navigate={~p"/dashboard"}>Dashboard</.button>
+      <.button patch={~p"/users?sort=name"}>Sort</.button>
+
   """
+  attr :as, :atom, default: :button, values: [:button, :a, :div], doc: "HTML tag to render"
+  attr :href, :string, default: nil, doc: "External link URL (renders as anchor)"
+  attr :navigate, :string, default: nil, doc: "LiveView navigation path"
+  attr :patch, :string, default: nil, doc: "LiveView patch path"
+  attr :type, :string, default: "button", values: ["button", "submit"], doc: "Button type"
+
   attr :variant, :string,
-    default: "default",
-    values: ~w(default destructive outline secondary ghost link)
+    default: "outline",
+    values: ["outline", "primary", "filled", "danger", "ghost", "subtle"],
+    doc: "Visual variant"
 
-  attr :size, :string, default: "default", values: ~w(default sm xs)
+  attr :color, :string, default: "zinc", doc: "Tailwind color name for primary variant"
+  attr :size, :string, default: "base", values: ["base", "sm", "xs"], doc: "Button size"
+  # Prefer the named slots for icons. Use leading/trailing slots with `icon` or inner content.
 
-  attr :icon, :string, default: nil, doc: "Icon name (hero-* format) to display in the button"
-
-  attr :disabled, :boolean, default: false
-
-  attr :loading, :any,
-    default: nil,
-    doc:
-      "Loading state: true/false (controlled), nil (disabled), or \"phx-click-loading\" (automatic)"
-
-  attr :loading_text, :string, default: nil, doc: "Text to show when in loading state"
-
-  # Link attributes
-  attr :href, :string, default: nil, doc: "Makes the button render as a link"
-  attr :navigate, :string, default: nil, doc: "LiveView navigate link"
-  attr :patch, :string, default: nil, doc: "LiveView patch link"
-
-  # Styling
+  attr :square, :boolean, default: false, doc: "Make width equal height"
+  attr :inset, :any, default: false, doc: "Negate padding for ghost/subtle (true or side name)"
+  # Loading control: true | false | "auto" | :auto | nil (default nil)
+  # - true     => controlled ON (force spinner visible, disable interaction)
+  # - false    => controlled OFF (no spinner, normal interaction unless caller disables)
+  # - "auto"   => uncontrolled (spinner + interaction tied to phx-*-loading)
+  # - :auto    => uncontrolled (atom form also supported)
+  # - nil      => no loading behavior (spinner not rendered)
+  attr :loading, :any, default: nil, doc: "Loading control: true | false | \"auto\" | :auto | nil (default nil)"
+  # Allow explicit disabled; also applied automatically when loading == true for <button>
+  attr :disabled, :boolean, default: false, doc: "Disable the button explicitly"
+  attr :disable_with, :string, default: nil, doc: "Text to show when button is disabled during loading"
   attr :class, :string, default: "", doc: "Additional CSS classes"
+  attr :rest, :global, doc: "Additional HTML attributes"
 
-  # Accessibility
-  attr :aria_label, :string, default: nil, doc: "Accessible label for screen readers"
-
-  attr :rest, :global,
-    include:
-      ~w(id form name value type phx-click phx-change phx-submit phx-focus-out phx-blur phx-window-keydown phx-key phx-target phx-hook data-text data-success-text data-error-text),
-    doc: "Additional HTML attributes"
-
-  slot :inner_block, required: false, doc: "Button content"
+  slot :inner_block, doc: "Button content"
+  slot :leading, doc: "Optional content rendered before the label (e.g., icon)" do
+    attr :icon, :string, doc: "Convenience icon name for leading slot"
+    attr :class, :string, doc: "Additional classes for the leading icon"
+  end
+  slot :trailing, doc: "Optional content rendered after the label (e.g., icon)" do
+    attr :icon, :string, doc: "Convenience icon name for trailing slot"
+    attr :class, :string, doc: "Additional classes for the trailing icon"
+  end
+  slot :spinner, doc: "Optional spinner content to render when loading"
 
   def button(assigns) do
-    # Determine if this should be a link or button
-    is_link = assigns.href || assigns.navigate || assigns.patch
+    # Normalize loading mode for API: true | false | :auto | nil
+    loading_mode = normalize_loading_mode(assigns[:loading])
+    assigns = assign(assigns, :loading_mode, loading_mode)
 
-    # Handle different loading states
-    is_loading = assigns.loading == true
-    is_phx_loading = assigns.loading == "phx-click-loading"
-    disabled = assigns.disabled || is_loading
-
-    # Check if this is an icon-only button (has icon but no inner block content)
-    has_inner_content = assigns.inner_block && !Enum.empty?(assigns.inner_block)
-    icon_only = (!!assigns.icon && !has_inner_content) || assigns.size == "icon"
-
-    assigns =
-      assign(assigns,
-        is_link: is_link,
-        disabled: disabled,
-        is_loading: is_loading,
-        is_phx_loading: is_phx_loading,
-        icon_only: icon_only
-      )
+    # Build CSS classes (includes loading gating when applicable)
+    classes = build_button_classes(assigns)
+    assigns = assign(assigns, :computed_classes, classes)
 
     ~H"""
-    <%= if @is_link do %>
-      <.link
-        href={@href}
-        navigate={@navigate}
-        patch={@patch}
-        class={
-          button_classes(@variant, @size, @disabled, @is_loading, @is_phx_loading, @class, @icon_only)
-        }
-        aria-label={@aria_label}
-        {@rest}
-      >
-        <%= if @is_loading do %>
-          <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-50" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-            </circle>
-            <path
-              class="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 818-8V0C5.373 0 0 5.373 0 12h4z"
-            >
-            </path>
-          </svg>
-          {if @loading_text, do: @loading_text, else: render_slot(@inner_block)}
-        <% else %>
-          <%= if @is_phx_loading do %>
-            <span class="phx-click-loading:hidden">{render_slot(@inner_block)}</span>
-            <span class="hidden phx-click-loading:inline-flex phx-click-loading:items-center">
-              <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
-                <circle
-                  class="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  stroke-width="4"
-                >
-                </circle>
-                <path
-                  class="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                >
-                </path>
-              </svg>
-              {if @loading_text, do: @loading_text, else: "Loading..."}
-            </span>
-          <% else %>
-            <%= if @icon_only do %>
-              <%= if @icon do %>
-                <.icon name={@icon} class="h-4 w-4" />
-              <% end %>
-            <% else %>
-              <%= if @icon do %>
-                <.icon name={@icon} class="h-4 w-4" />
-              <% end %>
-              {render_slot(@inner_block)}
-            <% end %>
+    <button
+      :if={!@href and !@navigate and !@patch and @as == :button}
+      type={@type}
+      class={@computed_classes}
+      disabled={@disabled or @loading_mode == :on}
+      aria-busy={@loading_mode == :on}
+      {@rest}
+    >
+      <%= if @leading != [] do %>
+        <%= for entry <- @leading do %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
           <% end %>
         <% end %>
-      </.link>
-    <% else %>
-      <button
-        type={if assigns[:type], do: assigns[:type], else: "button"}
-        disabled={@disabled}
-        class={
-          button_classes(@variant, @size, @disabled, @is_loading, @is_phx_loading, @class, @icon_only)
-        }
-        aria-label={@aria_label}
-        {@rest}
-      >
-        <%= if @is_loading do %>
-          <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
-            <circle
-              class="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              stroke-width="4"
-            >
-            </circle>
-            <path
-              class="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-            >
-            </path>
-          </svg>
-          {if @loading_text, do: @loading_text, else: render_slot(@inner_block)}
-        <% else %>
-          <%= if @is_phx_loading do %>
-            <span class="phx-click-loading:hidden">{render_slot(@inner_block)}</span>
-            <span class="hidden phx-click-loading:inline-flex phx-click-loading:items-center">
-              <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
-                <circle
-                  class="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  stroke-width="4"
-                >
-                </circle>
-                <path
-                  class="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                >
-                </path>
-              </svg>
-              {if @loading_text, do: @loading_text, else: "Loading..."}
-            </span>
-          <% else %>
-            <%= if @icon_only do %>
-              <%= if @icon do %>
-                <.icon name={@icon} class="h-4 w-4" />
-              <% end %>
-            <% else %>
-              <%= if @icon do %>
-                <.icon name={@icon} class="h-4 w-4" />
-              <% end %>
-              {render_slot(@inner_block)}
-            <% end %>
+      <% end %>
+      {render_spinner(assigns)}
+      <!-- Normal text (hidden when loading with disable_with) -->
+      <span :if={@disable_with} class="phx-click-loading:hidden phx-submit-loading:hidden">
+        {render_slot(@inner_block)}
+      </span>
+      <!-- Disabled text (shown when loading with disable_with) -->
+      <span :if={@disable_with} class="hidden phx-click-loading:inline phx-submit-loading:inline">
+        {@disable_with}
+      </span>
+      <!-- Fallback for no disable_with -->
+      <span :if={!@disable_with}>
+        {render_slot(@inner_block)}
+      </span>
+      <%= if @trailing != [] do %>
+        <%= for entry <- @trailing do %>
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
+          <% end %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+        <% end %>
+      <% end %>
+    </button>
+
+    <a
+      :if={@href}
+      href={@href}
+      class={@computed_classes}
+      aria-disabled={@loading_mode == :on}
+      tabindex={if @loading_mode == :on, do: "-1", else: nil}
+      {@rest}
+    >
+      <%= if @leading != [] do %>
+        <%= for entry <- @leading do %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
           <% end %>
         <% end %>
-      </button>
-    <% end %>
+      <% end %>
+      {render_spinner(assigns)}
+      <!-- Normal text (hidden when loading with disable_with) -->
+      <span :if={@disable_with} class="phx-click-loading:hidden phx-submit-loading:hidden">
+        {render_slot(@inner_block)}
+      </span>
+      <!-- Disabled text (shown when loading with disable_with) -->
+      <span :if={@disable_with} class="hidden phx-click-loading:inline phx-submit-loading:inline">
+        {@disable_with}
+      </span>
+      <!-- Fallback for no disable_with -->
+      <span :if={!@disable_with}>
+        {render_slot(@inner_block)}
+      </span>
+      <%= if @trailing != [] do %>
+        <%= for entry <- @trailing do %>
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
+          <% end %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+        <% end %>
+      <% end %>
+    </a>
+
+    <a
+      :if={@navigate}
+      href={@navigate}
+      data-phx-link="redirect"
+      data-phx-link-state="push"
+      class={@computed_classes}
+      aria-disabled={@loading_mode == :on}
+      tabindex={if @loading_mode == :on, do: "-1", else: nil}
+      {@rest}
+    >
+      <%= if @leading != [] do %>
+        <%= for entry <- @leading do %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
+          <% end %>
+        <% end %>
+      <% end %>
+      {render_spinner(assigns)}
+      <!-- Normal text (hidden when loading with disable_with) -->
+      <span :if={@disable_with} class="phx-click-loading:hidden phx-submit-loading:hidden">
+        {render_slot(@inner_block)}
+      </span>
+      <!-- Disabled text (shown when loading with disable_with) -->
+      <span :if={@disable_with} class="hidden phx-click-loading:inline phx-submit-loading:inline">
+        {@disable_with}
+      </span>
+      <!-- Fallback for no disable_with -->
+      <span :if={!@disable_with}>
+        {render_slot(@inner_block)}
+      </span>
+      <%= if @trailing != [] do %>
+        <%= for entry <- @trailing do %>
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
+          <% end %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+        <% end %>
+      <% end %>
+    </a>
+
+    <a
+      :if={@patch}
+      href={@patch}
+      data-phx-link="patch"
+      data-phx-link-state="push"
+      class={@computed_classes}
+      aria-disabled={@loading_mode == :on}
+      tabindex={if @loading_mode == :on, do: "-1", else: nil}
+      {@rest}
+    >
+      <%= if @leading != [] do %>
+        <%= for entry <- @leading do %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
+          <% end %>
+        <% end %>
+      <% end %>
+      {render_spinner(assigns)}
+      <!-- Normal text (hidden when loading with disable_with) -->
+      <span :if={@disable_with} class="phx-click-loading:hidden phx-submit-loading:hidden">
+        {render_slot(@inner_block)}
+      </span>
+      <!-- Disabled text (shown when loading with disable_with) -->
+      <span :if={@disable_with} class="hidden phx-click-loading:inline phx-submit-loading:inline">
+        {@disable_with}
+      </span>
+      <!-- Fallback for no disable_with -->
+      <span :if={!@disable_with}>
+        {render_slot(@inner_block)}
+      </span>
+      <%= if @trailing != [] do %>
+        <%= for entry <- @trailing do %>
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
+          <% end %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+        <% end %>
+      <% end %>
+    </a>
+
+    <div
+      :if={@as == :div}
+      class={@computed_classes}
+      {@rest}
+    >
+      <%= if @leading != [] do %>
+        <%= for entry <- @leading do %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
+          <% end %>
+        <% end %>
+      <% end %>
+      {render_spinner(assigns)}
+      {render_slot(@inner_block)}
+      <%= if @trailing != [] do %>
+        <%= for entry <- @trailing do %>
+          <%= if entry[:inner_block] do %>
+            {render_slot(entry)}
+          <% end %>
+          <.icon :if={entry[:icon]} name={entry.icon} class={["size-4 shrink-0", entry[:class]]} />
+        <% end %>
+      <% end %>
+    </div>
     """
   end
 
-  # Base button classes following shadcn/ui design system
-  defp button_classes(
-         variant,
-         size,
-         disabled,
-         is_loading,
-         is_phx_loading,
-         custom_class,
-         icon_only
-       ) do
-    base_classes = [
-      # Base styling
-      "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium",
-      "ring-offset-white transition-colors gap-x-2",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
-
-      # Disabled state (but not when loading, as loading has its own opacity)
-      disabled && !is_loading && "disabled:pointer-events-none disabled:opacity-50",
-
-      # Manual loading state
-      is_loading && "disabled:pointer-events-none opacity-75 cursor-wait",
-
-      # phx-click-loading state
-      is_phx_loading && "phx-click-loading:opacity-75 phx-click-loading:cursor-wait"
-    ]
-
-    variant_classes = variant_classes(variant)
-    size_classes = size_classes(size, icon_only)
-
-    [base_classes, variant_classes, size_classes, custom_class]
-    |> List.flatten()
-    |> Enum.reject(&is_nil/1)
-  end
-
-  # Variant-specific styling following shadcn/ui patterns
-  defp variant_classes("default") do
-    [
-      "bg-gray-900 text-gray-50 hover:bg-gray-900/90",
-      "dark:bg-gray-50 dark:text-gray-900 dark:hover:bg-gray-50/90"
-    ]
-  end
-
-  defp variant_classes("destructive") do
-    [
-      "bg-red-500 text-gray-50 hover:bg-red-500/90",
-      "dark:bg-red-900 dark:text-gray-50 dark:hover:bg-red-900/90"
-    ]
-  end
-
-  defp variant_classes("outline") do
-    [
-      "border border-gray-200 bg-white hover:bg-gray-100 hover:text-gray-900",
-      "dark:border-gray-800 dark:bg-gray-950 dark:hover:bg-gray-800 dark:hover:text-gray-50"
-    ]
-  end
-
-  defp variant_classes("secondary") do
-    [
-      "bg-gray-100 text-gray-900 hover:bg-gray-100/80",
-      "dark:bg-gray-800 dark:text-gray-50 dark:hover:bg-gray-800/80"
-    ]
-  end
-
-  defp variant_classes("ghost") do
-    [
-      "hover:bg-gray-100 hover:text-gray-900",
-      "dark:hover:bg-gray-800 dark:hover:text-gray-50"
-    ]
-  end
-
-  defp variant_classes("link") do
-    [
-      "text-gray-900 underline-offset-4 hover:underline",
-      "dark:text-gray-50"
-    ]
-  end
-
-  # Size-specific styling
-  defp size_classes("default", true), do: "h-10 w-10"
-  defp size_classes("sm", true), do: "h-9 w-9 rounded-md"
-  defp size_classes("xs", true), do: "h-8 w-8 rounded"
-  defp size_classes("default", false), do: "h-10 px-4 py-2"
-  defp size_classes("sm", false), do: "h-9 rounded-md px-3"
-  defp size_classes("xs", false), do: "h-8 rounded px-2 text-xs"
-  # Legacy support for "icon" size - treat as default icon-only
-  defp size_classes("icon", _), do: "h-10 w-10"
-
   @doc """
-  Renders a button group component for grouping related buttons.
-
-  This component creates a visually connected group of buttons with proper
-  border radius handling and spacing.
+  Renders a button group for related actions with shared borders.
 
   ## Examples
 
       <.button_group>
-        <.button variant="outline">First</.button>
-        <.button variant="outline">Second</.button>
-        <.button variant="outline">Third</.button>
-      </.button_group>
-
-      # Vertical button group
-      <.button_group orientation="vertical">
-        <.button variant="outline">Top</.button>
-        <.button variant="outline">Middle</.button>
-        <.button variant="outline">Bottom</.button>
+        <.button>Oldest</.button>
+        <.button>Newest</.button>
+        <.button>Top</.button>
       </.button_group>
 
   """
-  attr :orientation, :string, default: "horizontal", values: ~w(horizontal vertical)
-  attr :class, :string, default: ""
-  attr :rest, :global
+  attr :class, :string, default: "", doc: "Additional CSS classes"
+  attr :rest, :global, doc: "Additional HTML attributes"
 
-  slot :inner_block, required: true
+  slot :inner_block, required: true, doc: "Button group content"
 
   def button_group(assigns) do
     ~H"""
-    <div
-      class={
-        [
-          "inline-flex",
-          if(@orientation == "vertical", do: "flex-col", else: "flex-row"),
-          # Base styles - remove all border radius from all buttons
-          "[&_button]:!rounded-none",
-          # Horizontal group border radius
-          if(@orientation != "vertical",
-            do: "[&>button:first-child]:!rounded-l-md [&>*:first-child_button]:!rounded-l-md",
-            else: ""
-          ),
-          if(@orientation != "vertical",
-            do: "[&>button:last-child]:!rounded-r-md [&>*:last-child_button]:!rounded-r-md",
-            else: ""
-          ),
-          # Vertical group border radius
-          if(@orientation == "vertical",
-            do: "[&>button:first-child]:!rounded-t-md [&>*:first-child_button]:!rounded-t-md",
-            else: ""
-          ),
-          if(@orientation == "vertical",
-            do: "[&>button:last-child]:!rounded-b-md [&>*:last-child_button]:!rounded-b-md",
-            else: ""
-          ),
-          # Border management for horizontal groups
-          if(@orientation != "vertical",
-            do: "[&>button:not(:first-child)]:!border-l-0 [&>*:not(:first-child)_button]:!border-l-0",
-            else: ""
-          ),
-          # Border management for vertical groups
-          if(@orientation == "vertical",
-            do: "[&>button:not(:first-child)]:!border-t-0 [&>*:not(:first-child)_button]:!border-t-0",
-            else: ""
-          ),
-          @class
-        ]
-      }
-      role="group"
-      {@rest}
-    >
-      {render_slot(@inner_block)}
+    <div class={["inline-flex", @class]} role="group" {@rest}>
+      <div class="[&>*:not(:first-child)]:border-l-0 [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none [&>*]:focus:z-10">
+        {render_slot(@inner_block)}
+      </div>
     </div>
     """
+  end
+
+  # Build CSS classes for the button
+  defp build_button_classes(assigns) do
+    # Base classes (shared by all buttons) - following shadcn/ui style
+    base_classes = [
+      "inline-flex items-center justify-center gap-2",
+      "rounded-md text-sm font-medium",
+      "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2",
+      "disabled:opacity-50 disabled:pointer-events-none"
+    ]
+
+    size_classes = get_size_classes(assigns.size, assigns.square)
+    variant_classes = get_variant_classes(assigns.variant, assigns.color)
+    inset_classes = get_inset_classes(assigns.inset, assigns.variant)
+    loading_classes = get_loading_classes(assigns.loading_mode)
+
+    [base_classes, size_classes, variant_classes, inset_classes, loading_classes, assigns.class]
+  end
+
+  # Get size-specific classes - following Fluxon guidelines
+  defp get_size_classes(size, square) do
+    case {size, square} do
+      {"xs", true} -> "h-8 aspect-square p-0 text-xs"
+      {"sm", true} -> "h-9 aspect-square p-0 text-sm"
+      {"base", true} -> "h-10 aspect-square p-0 text-sm"
+      {"xs", false} -> "h-8 px-2.5 text-xs"
+      {"sm", false} -> "h-9 px-3 text-sm"
+      {"base", false} -> "h-10 px-4 text-sm"
+      {_, true} -> "h-10 aspect-square p-0 text-sm"
+      {_, false} -> "h-10 px-4 text-sm"
+    end
+  end
+
+  # Get variant-specific classes using shadcn/ui colors
+  defp get_variant_classes(variant, color) do
+    case variant do
+      "outline" ->
+        "border border-slate-200 bg-white hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:hover:bg-slate-800 dark:hover:text-slate-50"
+
+      "primary" ->
+        get_primary_variant_classes(color)
+
+      "filled" ->
+        "bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-50 dark:hover:bg-slate-700"
+
+      "danger" ->
+        "bg-red-500 text-white hover:bg-red-600 dark:bg-red-900 dark:hover:bg-red-800"
+
+      "ghost" ->
+        "hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-50"
+
+      "subtle" ->
+        "bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-50 dark:hover:bg-slate-700"
+
+      _ ->
+        "border border-slate-200 bg-white hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:hover:bg-slate-800 dark:hover:text-slate-50"
+    end
+  end
+
+  # Get primary variant classes with shadcn/ui color support
+  defp get_primary_variant_classes(color) do
+    case color do
+      "zinc" ->
+        "bg-slate-900 text-slate-50 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200"
+      "red" ->
+        "bg-red-500 text-white hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700"
+      "blue" ->
+        "bg-blue-500 text-white hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700"
+      "emerald" ->
+        "bg-emerald-500 text-white hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+      "sky" ->
+        "bg-sky-500 text-white hover:bg-sky-600 dark:bg-sky-600 dark:hover:bg-sky-700"
+      "violet" ->
+        "bg-violet-500 text-white hover:bg-violet-600 dark:bg-violet-600 dark:hover:bg-violet-700"
+      "rose" ->
+        "bg-rose-500 text-white hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700"
+      _ ->
+        "bg-slate-900 text-slate-50 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200"
+    end
+  end
+
+  # Get inset classes for ghost/subtle variants - Fluxon style inset utility
+  defp get_inset_classes(false, _), do: []
+  defp get_inset_classes(true, variant) when variant in ["ghost", "subtle"], do: "-m-1"
+
+  defp get_inset_classes(side, variant) when variant in ["ghost", "subtle"] do
+    case side do
+      "top" -> "-mt-1"
+      "bottom" -> "-mb-1"
+      "left" -> "-ml-1"
+      "right" -> "-mr-1"
+      _ -> []
+    end
+  end
+
+  defp get_inset_classes(_, _), do: []
+
+  # Get loading-related classes
+  defp get_loading_classes(:auto) do
+    [
+      "phx-click-loading:pointer-events-none",
+      "phx-submit-loading:pointer-events-none"
+    ]
+  end
+
+  defp get_loading_classes(:on), do: ["pointer-events-none"]
+  defp get_loading_classes(_), do: []
+
+  # Normalize API value to an internal mode
+  defp normalize_loading_mode(value) do
+    case value do
+      "auto" -> :auto
+      :auto -> :auto
+      true -> :on
+      false -> :off
+      nil -> :none
+      _ -> :none
+    end
+  end
+
+  # Render spinner per loading mode
+  defp render_spinner(assigns) do
+    mode = assigns.loading_mode
+
+    cond do
+      mode == :none -> Phoenix.HTML.raw("")
+      true ->
+        spinner_classes = spinner_visibility_classes(mode)
+        assigns = assign(assigns, :spinner_classes, spinner_classes)
+
+        if assigns.spinner != [] do
+          ~H"""
+          <span class={@spinner_classes}>
+            {render_slot(@spinner)}
+          </span>
+          """
+        else
+          ~H"""
+          <svg
+            class={"size-4 shrink-0 animate-spin " <> @spinner_classes}
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          """
+        end
+    end
+  end
+
+  defp spinner_visibility_classes(:auto),
+    do: "hidden phx-click-loading:inline phx-submit-loading:inline"
+
+  defp spinner_visibility_classes(:on), do: "inline"
+  defp spinner_visibility_classes(_), do: "hidden"
+
+
+
+
+
+  # Import the icon component
+  defp icon(assigns) do
+    LesComponentsWeb.CoreComponents.icon(assigns)
   end
 end

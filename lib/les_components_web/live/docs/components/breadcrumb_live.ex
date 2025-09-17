@@ -278,7 +278,7 @@ defmodule LesComponentsWeb.Docs.Components.BreadcrumbLive do
             <.preview
               id="interactive-preview"
               example={@interactive_example}
-              current_path={@current_path}
+              props={%{current_path: @current_path}}
             />
           </section>
           

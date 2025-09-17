@@ -265,7 +265,7 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
             <.preview
               id="interactive-preview"
               example={@interactive_example}
-              selected_card={@selected_card}
+              props={%{selected_card: @selected_card}}
             />
           </section>
           

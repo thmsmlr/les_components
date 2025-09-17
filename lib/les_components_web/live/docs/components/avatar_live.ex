@@ -442,7 +442,7 @@ defmodule LesComponentsWeb.Docs.Components.AvatarLive do
             <.preview
               id="interactive-preview"
               example={@interactive_example}
-              clicked_avatar={@clicked_avatar}
+              props={%{clicked_avatar: @clicked_avatar}}
             />
           </section>
           
