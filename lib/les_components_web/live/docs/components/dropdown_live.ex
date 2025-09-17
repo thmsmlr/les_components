@@ -56,11 +56,9 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
                             """
                               <.dropdown>
                                 <:trigger>
-                                  <button
-                                    class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-                                  >
+                                  <.button variant="primary" color="blue">
                                     User Menu
-                                  </button>
+                                  </.button>
                                 </:trigger>
                                 <.dropdown_item>Profile</.dropdown_item>
                                 <.dropdown_item>Settings</.dropdown_item>
@@ -68,7 +66,10 @@ defmodule LesComponentsWeb.Docs.Components.DropdownLive do
                                 <.dropdown_item>Logout</.dropdown_item>
                               </.dropdown>
                             """,
-                            imports: [LesComponentsWeb.Components.Dropdown]
+                            imports: [
+                              LesComponentsWeb.Components.Dropdown,
+                              LesComponentsWeb.Components.Button
+                            ]
                           )
 
   @event_handlers_example compile_component(

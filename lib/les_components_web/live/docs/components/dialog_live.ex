@@ -73,14 +73,8 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
                          <div class="space-y-4">
                            <p>This is a large dialog with more comprehensive content. It's suitable for forms, detailed information, or complex interactions.</p>
                            <div class="grid grid-cols-2 gap-4">
-                             <div>
-                               <label class="block text-sm font-medium mb-1">First Name</label>
-                               <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="Enter first name">
-                             </div>
-                             <div>
-                               <label class="block text-sm font-medium mb-1">Last Name</label>
-                               <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="Enter last name">
-                             </div>
+                             <.input name="large_first_name" label="First Name" placeholder="Enter first name" />
+                             <.input name="large_last_name" label="Last Name" placeholder="Enter last name" />
                            </div>
                          </div>
                        </:body>
@@ -101,18 +95,9 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
                          <div class="space-y-6">
                            <p>This extra-large dialog provides maximum space for complex forms, tables, or detailed content layouts.</p>
                            <div class="grid grid-cols-3 gap-4">
-                             <div>
-                               <label class="block text-sm font-medium mb-1">Field 1</label>
-                               <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md">
-                             </div>
-                             <div>
-                               <label class="block text-sm font-medium mb-1">Field 2</label>
-                               <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md">
-                             </div>
-                             <div>
-                               <label class="block text-sm font-medium mb-1">Field 3</label>
-                               <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md">
-                             </div>
+                             <.input name="xl_field_1" label="Field 1" />
+                             <.input name="xl_field_2" label="Field 2" />
+                             <.input name="xl_field_3" label="Field 3" />
                            </div>
                            <div>
                              <label class="block text-sm font-medium mb-1">Description</label>
@@ -129,7 +114,8 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
                    """,
                    imports: [
                      LesComponentsWeb.Components.Dialog,
-                     LesComponentsWeb.Components.Button
+                     LesComponentsWeb.Components.Button,
+                     LesComponentsWeb.Components.Input
                    ]
                  )
 
@@ -224,42 +210,21 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
                       <:body>
                         <form class="space-y-4">
                           <div class="grid grid-cols-2 gap-4">
-                            <div>
-                              <label class="block text-sm font-medium text-gray-700 mb-1">
-                                First Name
-                              </label>
-                              <input 
-                                type="text" 
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" 
-                                value="John"
-                              >
-                            </div>
-                            <div>
-                              <label class="block text-sm font-medium text-gray-700 mb-1">
-                                Last Name
-                              </label>
-                              <input 
-                                type="text" 
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" 
-                                value="Doe"
-                              >
-                            </div>
+                            <.input name="profile_first_name" label="First Name" value="John" />
+                            <.input name="profile_last_name" label="Last Name" value="Doe" />
                           </div>
+                          <.input
+                            name="profile_email"
+                            type="email"
+                            label="Email"
+                            value="john.doe@example.com"
+                          />
                           <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">
-                              Email
-                            </label>
-                            <input 
-                              type="email" 
-                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" 
-                              value="john.doe@example.com"
-                            >
-                          </div>
-                          <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                            <label class="block text-sm font-medium text-gray-700 mb-1" for="profile-bio">
                               Bio
                             </label>
                             <textarea 
+                              id="profile-bio"
                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" 
                               rows="3"
                               placeholder="Tell us about yourself..."
@@ -276,7 +241,8 @@ defmodule LesComponentsWeb.Docs.Components.DialogLive do
                   """,
                   imports: [
                     LesComponentsWeb.Components.Dialog,
-                    LesComponentsWeb.Components.Button
+                    LesComponentsWeb.Components.Button,
+                    LesComponentsWeb.Components.Input
                   ]
                 )
 

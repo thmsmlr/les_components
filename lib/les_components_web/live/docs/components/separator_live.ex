@@ -21,13 +21,13 @@ defmodule LesComponentsWeb.Docs.Components.SeparatorLive do
                          <div>
                            <h4 class="text-sm font-medium text-gray-700 mb-4">Login Options</h4>
                            <div class="space-y-4">
-                             <button class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
-                               Continue with Email
-                             </button>
+                              <.button variant="primary" color="blue" class="w-full justify-center">
+                                Continue with Email
+                              </.button>
                              <.separator text="or" />
-                             <button class="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50">
-                               Continue with Google
-                             </button>
+                              <.button variant="outline" class="w-full justify-center text-gray-700">
+                                Continue with Google
+                              </.button>
                            </div>
                          </div>
                          
@@ -35,20 +35,23 @@ defmodule LesComponentsWeb.Docs.Components.SeparatorLive do
                            <h4 class="text-sm font-medium text-gray-700 mb-4">Filter Options</h4>
                            <div class="space-y-4">
                              <div class="grid grid-cols-3 gap-2">
-                               <button class="px-3 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50">Recent</button>
-                               <button class="px-3 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50">Popular</button>
-                               <button class="px-3 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50">Trending</button>
+                                <.button variant="outline" size="sm" class="justify-center">Recent</.button>
+                                <.button variant="outline" size="sm" class="justify-center">Popular</.button>
+                                <.button variant="outline" size="sm" class="justify-center">Trending</.button>
                              </div>
                              <.separator text="advanced" />
                              <div class="grid grid-cols-2 gap-2">
-                               <button class="px-3 py-2 text-sm text-gray-600 border border-gray-200 rounded hover:bg-gray-50">Date Range</button>
-                               <button class="px-3 py-2 text-sm text-gray-600 border border-gray-200 rounded hover:bg-gray-50">Custom</button>
+                                <.button variant="outline" size="sm" class="justify-center text-gray-600">Date Range</.button>
+                                <.button variant="outline" size="sm" class="justify-center text-gray-600">Custom</.button>
                              </div>
                            </div>
                          </div>
                        </div>
                        """,
-                       imports: [LesComponentsWeb.Components.Separator]
+                       imports: [
+                         LesComponentsWeb.Components.Separator,
+                         LesComponentsWeb.Components.Button
+                       ]
                      )
 
   @vertical_example compile_component(
@@ -81,18 +84,21 @@ defmodule LesComponentsWeb.Docs.Components.SeparatorLive do
                         <div>
                           <h4 class="text-sm font-medium text-gray-700 mb-4">Toolbar Actions</h4>
                           <div class="flex items-center gap-3">
-                            <button class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">Save</button>
-                            <button class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50">Preview</button>
+                            <.button variant="primary" color="blue" size="sm">Save</.button>
+                            <.button variant="outline" size="sm">Preview</.button>
                             <.separator vertical />
-                            <button class="px-3 py-1 text-sm text-gray-600 hover:text-gray-800">Undo</button>
-                            <button class="px-3 py-1 text-sm text-gray-600 hover:text-gray-800">Redo</button>
+                            <.button variant="ghost" size="sm" class="text-gray-600 hover:text-gray-800">Undo</.button>
+                            <.button variant="ghost" size="sm" class="text-gray-600 hover:text-gray-800">Redo</.button>
                             <.separator vertical />
-                            <button class="px-3 py-1 text-sm text-red-600 hover:text-red-800">Delete</button>
+                            <.button variant="danger" size="sm">Delete</.button>
                           </div>
                         </div>
                       </div>
                       """,
-                      imports: [LesComponentsWeb.Components.Separator]
+                      imports: [
+                        LesComponentsWeb.Components.Separator,
+                        LesComponentsWeb.Components.Button
+                      ]
                     )
 
   @height_control_example compile_component(
@@ -219,34 +225,22 @@ defmodule LesComponentsWeb.Docs.Components.SeparatorLive do
                                <h4 class="text-lg font-medium text-gray-900 mb-6 text-center">Sign In</h4>
                                
                                <form class="space-y-4">
-                                 <div>
-                                   <input 
-                                     type="email" 
-                                     placeholder="Email address"
-                                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                   />
-                                 </div>
-                                 <div>
-                                   <input 
-                                     type="password" 
-                                     placeholder="Password"
-                                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                   />
-                                 </div>
-                                 <button class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
-                                   Sign In
-                                 </button>
+                                  <.input name="email" type="email" placeholder="Email address" />
+                                  <.input name="password" type="password" placeholder="Password" />
+                                  <.button type="button" variant="primary" color="blue" class="w-full justify-center">
+                                    Sign In
+                                  </.button>
                                </form>
                                
                                <.separator text="or continue with" class="my-6" />
                                
                                <div class="grid grid-cols-2 gap-3">
-                                 <button class="flex items-center justify-center px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">
-                                   <span class="text-sm">Google</span>
-                                 </button>
-                                 <button class="flex items-center justify-center px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">
-                                   <span class="text-sm">GitHub</span>
-                                 </button>
+                                  <.button variant="outline" class="justify-center">
+                                    <span class="text-sm">Google</span>
+                                  </.button>
+                                  <.button variant="outline" class="justify-center">
+                                    <span class="text-sm">GitHub</span>
+                                  </.button>
                                </div>
                              </div>
                              
@@ -303,7 +297,11 @@ defmodule LesComponentsWeb.Docs.Components.SeparatorLive do
                              </div>
                            </div>
                            """,
-                           imports: [LesComponentsWeb.Components.Separator]
+                           imports: [
+                             LesComponentsWeb.Components.Separator,
+                             LesComponentsWeb.Components.Button,
+                             LesComponentsWeb.Components.Input
+                           ]
                          )
 
   def mount(_params, _session, socket) do

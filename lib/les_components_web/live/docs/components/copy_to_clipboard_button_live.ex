@@ -63,10 +63,11 @@ defmodule LesComponentsWeb.Docs.Components.CopyToClipboardButtonLive do
                          <div>
                            <h4 class="text-sm font-medium text-gray-700 mb-3">Share URL</h4>
                            <div class="flex items-center gap-3">
-                             <input 
-                               class="flex-1 px-3 py-2 border border-gray-300 rounded text-sm" 
+                             <.input
+                               name="share_url"
                                value="https://example.com/shared/document/123"
                                readonly
+                               class="flex-1"
                              />
                              <.copy_to_clipboard_button 
                                text="https://example.com/shared/document/123" 
@@ -77,7 +78,10 @@ defmodule LesComponentsWeb.Docs.Components.CopyToClipboardButtonLive do
                          </div>
                        </div>
                        """,
-                       imports: [LesComponentsWeb.Components.CopyToClipboardButton]
+                       imports: [
+                         LesComponentsWeb.Components.CopyToClipboardButton,
+                         LesComponentsWeb.Components.Input
+                       ]
                      )
 
   @custom_messages_example compile_component(
@@ -146,14 +150,14 @@ defmodule LesComponentsWeb.Docs.Components.CopyToClipboardButtonLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={%{}}>
-      <div class="max-w-6xl mx-auto px-4 py-8">
-        <div class="mb-8">
-          <h1 class="text-4xl font-bold text-gray-900 mb-4">Copy to Clipboard Button</h1>
-          <p class="text-lg text-gray-600 mb-6">
+    <Layouts.documentation flash={@flash} current_page="copy_to_clipboard_button">
+      <div class="space-y-12">
+        <section class="space-y-4">
+          <h1 class="text-4xl font-bold text-gray-900">Copy to Clipboard Button</h1>
+          <p class="text-lg text-gray-600">
             A button component that copies text to the clipboard with visual feedback states and fallback support for older browsers.
           </p>
-        </div>
+        </section>
 
         <div class="space-y-12">
           <!-- Basic Example -->
@@ -211,7 +215,7 @@ defmodule LesComponentsWeb.Docs.Components.CopyToClipboardButtonLive do
           </section>
         </div>
       </div>
-    </Layouts.app>
+    </Layouts.documentation>
     """
   end
 end

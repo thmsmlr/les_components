@@ -111,9 +111,9 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
 
                             <.input name="password" label="Password" type="password" placeholder="Enter password">
                               <:inner_suffix class="text-zinc-400">
-                                <button type="button" class="hover:text-zinc-600">
+                                <.button type="button" variant="ghost" size="xs" class="text-zinc-500 hover:text-zinc-700">
                                   <LesComponentsWeb.CoreComponents.icon name="hero-eye" class="size-4" />
-                                </button>
+                                </.button>
                               </:inner_suffix>
                             </.input>
 
@@ -124,7 +124,10 @@ defmodule LesComponentsWeb.Docs.Components.InputLive do
                             </.input>
                           </div>
                           """,
-                          imports: [LesComponentsWeb.Components.Input]
+                          imports: [
+                            LesComponentsWeb.Components.Input,
+                            LesComponentsWeb.Components.Button
+                          ]
                         )
 
   @outer_prefix_example compile_component(

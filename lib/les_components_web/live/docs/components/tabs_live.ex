@@ -2,6 +2,7 @@ defmodule LesComponentsWeb.Docs.Components.TabsLive do
   use LesComponentsWeb, :live_view
 
   import LesComponentsWeb.Components.Tabs
+  import LesComponentsWeb.Components.Button
 
   def mount(_params, _session, socket) do
     {:ok, assign(socket, current_tab: "account", notification_count: 3)}
@@ -47,25 +48,11 @@ defmodule LesComponentsWeb.Docs.Components.TabsLive do
                       <p class="text-sm text-gray-600">
                         Make changes to your account here. Click save when you're done.
                       </p>
-                      <div class="space-y-2">
-                        <label class="text-sm font-medium">Name</label>
-                        <input
-                          type="text"
-                          value="John Doe"
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div class="space-y-2">
-                        <label class="text-sm font-medium">Email</label>
-                        <input
-                          type="email"
-                          value="john@example.com"
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <button class="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700">
+                      <.input name="name" label="Name" value="John Doe" />
+                      <.input name="email" label="Email" value="john@example.com" type="email" />
+                      <.button variant="primary" color="blue" size="sm">
                         Save Changes
-                      </button>
+                      </.button>
                     </div>
                   </.tab_content>
 
@@ -75,23 +62,11 @@ defmodule LesComponentsWeb.Docs.Components.TabsLive do
                       <p class="text-sm text-gray-600">
                         Change your password here. After saving, you'll be logged out.
                       </p>
-                      <div class="space-y-2">
-                        <label class="text-sm font-medium">Current Password</label>
-                        <input
-                          type="password"
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div class="space-y-2">
-                        <label class="text-sm font-medium">New Password</label>
-                        <input
-                          type="password"
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <button class="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700">
+                      <.input name="current_password" label="Current Password" type="password" />
+                      <.input name="new_password" label="New Password" type="password" />
+                      <.button variant="primary" color="blue" size="sm">
                         Update Password
-                      </button>
+                      </.button>
                     </div>
                   </.tab_content>
 
@@ -148,12 +123,14 @@ defmodule LesComponentsWeb.Docs.Components.TabsLive do
                       <p class="text-sm text-gray-600">
                         You have {@notification_count} unread notifications.
                       </p>
-                      <button
+                      <.button
+                        variant="primary"
+                        color="green"
+                        size="sm"
                         phx-click="increment_notifications"
-                        class="px-4 py-2 bg-green-600 text-white text-sm rounded-md hover:bg-green-700"
                       >
                         Add Notification
-                      </button>
+                      </.button>
                     </div>
                   </.tab_content>
 

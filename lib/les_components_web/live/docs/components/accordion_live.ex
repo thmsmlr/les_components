@@ -107,7 +107,7 @@ defmodule LesComponentsWeb.Docs.Components.AccordionLive do
                                    <div class="border border-gray-200 rounded-md p-4">
                                      <h5 class="font-medium text-gray-900 mb-2">Quick Form</h5>
                                      <div class="space-y-2">
-                                       <input type="text" placeholder="Your name" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm">
+                                       <.input name="quick_name" placeholder="Your name" />
                                        <textarea placeholder="Your message" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"></textarea>
                                      </div>
                                    </div>
@@ -117,7 +117,8 @@ defmodule LesComponentsWeb.Docs.Components.AccordionLive do
                              """,
                              imports: [
                                LesComponentsWeb.Components.Accordion,
-                               LesComponentsWeb.Components.Button
+                               LesComponentsWeb.Components.Button,
+                               LesComponentsWeb.Components.Input
                              ]
                            )
 

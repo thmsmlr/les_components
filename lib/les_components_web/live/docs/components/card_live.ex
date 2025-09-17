@@ -130,11 +130,7 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                                Stay updated with our latest news and offers.
                              </:description>
                              <div class="space-y-3">
-                               <input 
-                                 type="email" 
-                                 placeholder="Enter your email" 
-                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                               />
+                               <.input name="newsletter_email" type="email" placeholder="Enter your email" />
                              </div>
                              <:footer>
                                <.button class="w-full">Subscribe</.button>
@@ -197,7 +193,8 @@ defmodule LesComponentsWeb.Docs.Components.CardLive do
                      """,
                      imports: [
                        LesComponentsWeb.Components.Card,
-                       LesComponentsWeb.Components.Button
+                       LesComponentsWeb.Components.Button,
+                       LesComponentsWeb.Components.Input
                      ]
                    )
 

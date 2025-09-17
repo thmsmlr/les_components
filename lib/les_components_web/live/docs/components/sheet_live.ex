@@ -28,25 +28,23 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                        </div>
                      </:header>
 
-                     <div class="space-y-4">
-                       <div>
-                         <label class="text-sm font-medium text-gray-700">Subject</label>
-                         <input
-                           type="text"
-                           class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                           placeholder="Sprint planning notes"
-                         />
-                       </div>
+                   <div class="space-y-4">
+                     <.input
+                       name="sheet_subject"
+                       label="Subject"
+                       placeholder="Sprint planning notes"
+                     />
 
-                       <div>
-                         <label class="text-sm font-medium text-gray-700">Message</label>
-                         <textarea
-                           rows="4"
-                           class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                           placeholder="Capture highlights, blockers, and next steps."
-                         ></textarea>
-                       </div>
+                     <div>
+                       <label class="text-sm font-medium text-gray-700" for="sheet-message">Message</label>
+                       <textarea
+                         id="sheet-message"
+                         rows="4"
+                         class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                         placeholder="Capture highlights, blockers, and next steps."
+                       ></textarea>
                      </div>
+                   </div>
 
                      <:footer>
                        <div class="flex items-center justify-end gap-2">
@@ -64,7 +62,8 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                    """,
                    imports: [
                      LesComponentsWeb.Components.Sheet,
-                     LesComponentsWeb.Components.Button
+                     LesComponentsWeb.Components.Button,
+                     LesComponentsWeb.Components.Input
                    ]
                  )
 
@@ -159,14 +158,16 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                                 </div>
                               </:header>
 
-                              <div class="flex items-center gap-3">
-                                <.icon name="hero-magnifying-glass" class="size-5 text-gray-400" />
-                                <input
-                                  type="text"
-                                  class="flex-1 border-0 text-sm focus:outline-none"
-                                  placeholder="Type a command..."
-                                />
-                              </div>
+                              <.input
+                                name="sheet_search"
+                                placeholder="Type a command..."
+                                size="sm"
+                                class="border-0 shadow-none focus:ring-0 focus:border-transparent"
+                              >
+                                <:inner_prefix>
+                                  <LesComponentsWeb.CoreComponents.icon name="hero-magnifying-glass" class="size-4 text-gray-400" />
+                                </:inner_prefix>
+                              </.input>
                             </.sheet>
                           </div>
 
@@ -205,7 +206,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                         imports: [
                           LesComponentsWeb.Components.Sheet,
                           LesComponentsWeb.Components.Button,
-                          LesComponentsWeb.CoreComponents
+                          LesComponentsWeb.Components.Input
                         ]
                       )
 
@@ -257,7 +258,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                            imports: [
                              LesComponentsWeb.Components.Sheet,
                              LesComponentsWeb.Components.Button,
-                             LesComponentsWeb.CoreComponents
+                             LesComponentsWeb.Components.Input
                            ]
                          )
 

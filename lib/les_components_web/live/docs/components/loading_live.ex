@@ -215,22 +215,22 @@ defmodule LesComponentsWeb.Docs.Components.LoadingLive do
                              <div>
                                <h4 class="text-sm font-medium text-gray-700 mb-4">Button Loading States</h4>
                                <div class="flex gap-4 flex-wrap">
-                                 <button class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2">
-                                   <.loading variant="spinner" size="sm" />
-                                   <span>Saving...</span>
-                                 </button>
-                                 
-                                 <button class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center gap-2">
-                                   <.loading variant="dots_bounce" size="sm" />
-                                   <span>Processing...</span>
-                                 </button>
-                                 
-                                 <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 flex items-center gap-2">
-                                   <.loading variant="ring_bg" size="sm" />
-                                   <span>Loading...</span>
-                                 </button>
-                               </div>
-                             </div>
+                                  <.button variant="primary" color="blue" size="sm" class="gap-2">
+                                    <.loading variant="spinner" size="sm" />
+                                    <span>Saving...</span>
+                                  </.button>
+
+                                  <.button variant="primary" color="green" size="sm" class="gap-2">
+                                    <.loading variant="dots_bounce" size="sm" />
+                                    <span>Processing...</span>
+                                  </.button>
+
+                                  <.button variant="outline" size="sm" class="gap-2">
+                                    <.loading variant="ring_bg" size="sm" />
+                                    <span>Loading...</span>
+                                  </.button>
+                                </div>
+                              </div>
                              
                              <div>
                                <h4 class="text-sm font-medium text-gray-700 mb-4">Card Loading States</h4>
@@ -276,7 +276,10 @@ defmodule LesComponentsWeb.Docs.Components.LoadingLive do
                              </div>
                            </div>
                            """,
-                           imports: [LesComponentsWeb.Components.Loading]
+                           imports: [
+                             LesComponentsWeb.Components.Loading,
+                             LesComponentsWeb.Components.Button
+                           ]
                          )
 
   def mount(_params, _session, socket) do
@@ -293,8 +296,8 @@ defmodule LesComponentsWeb.Docs.Components.LoadingLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={%{}}>
-      <div class="max-w-6xl mx-auto px-4 py-8">
+    <Layouts.documentation flash={@flash} current_page="loading">
+      <div class="space-y-12">
         <div class="mb-8">
           <h1 class="text-4xl font-bold text-gray-900 mb-4">Loading</h1>
           <p class="text-lg text-gray-600 mb-6">
@@ -358,7 +361,7 @@ defmodule LesComponentsWeb.Docs.Components.LoadingLive do
           </section>
         </div>
       </div>
-    </Layouts.app>
+    </Layouts.documentation>
     """
   end
 end

@@ -30,13 +30,13 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
                        <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">You've created a new project. Share it with your team.</p>
 
                        <div class="space-y-2">
-                         <label class="text-xs font-medium text-gray-700 dark:text-gray-300">Project link</label>
                          <div class="flex gap-2">
-                           <input
-                             type="text"
-                             readonly
+                           <.input
+                             name="share_link"
+                             label="Project link"
                              value="https://fluxonui.com"
-                             class="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 dark:text-white"
+                             readonly
+                             class="flex-1"
                            />
                            <.button size="sm" variant="outline">
                              Copy
@@ -48,7 +48,8 @@ defmodule LesComponentsWeb.Docs.Components.PopoverLive do
                    """,
                    imports: [
                      LesComponentsWeb.Components.Popover,
-                     LesComponentsWeb.Components.Button
+                     LesComponentsWeb.Components.Button,
+                     LesComponentsWeb.Components.Input
                    ]
                  )
 

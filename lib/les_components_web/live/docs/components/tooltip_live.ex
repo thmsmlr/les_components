@@ -131,14 +131,14 @@ defmodule LesComponentsWeb.Docs.Components.TooltipLive do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={%{}}>
-      <div class="max-w-6xl mx-auto px-4 py-8">
-        <div class="mb-8">
-          <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Tooltip</h1>
-          <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">
+    <Layouts.documentation flash={@flash} current_page="tooltip">
+      <div class="space-y-12">
+        <section class="space-y-4">
+          <h1 class="text-4xl font-bold text-gray-900 dark:text-white">Tooltip</h1>
+          <p class="text-lg text-gray-600 dark:text-gray-300">
             A hover-triggered overlay that displays contextual information. Tooltips appear on hover/focus and disappear when the trigger is no longer interacted with.
           </p>
-        </div>
+        </section>
 
         <div class="space-y-12">
           <!-- Basic Example -->
@@ -203,7 +203,7 @@ defmodule LesComponentsWeb.Docs.Components.TooltipLive do
           </section>
         </div>
       </div>
-    </Layouts.app>
+    </Layouts.documentation>
     """
   end
 end
