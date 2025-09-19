@@ -6,7 +6,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
   @basic_example compile_component(
                    """
                    <div class="flex items-center gap-3">
-                     <.button phx-click={LesComponentsWeb.Components.Sheet.open_sheet_js("sheet-basic")}>Open sheet</.button>
+                     <.button phx-click={LesComponentsWeb.Components.Sheet.open_sheet("sheet-basic")}>Open sheet</.button>
                      <span class="text-sm text-gray-500">Click to compose a quick update.</span>
                    </div>
 
@@ -22,7 +22,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                            size="sm"
                            square
                            icon="hero-x-mark"
-                           phx-click={LesComponentsWeb.Components.Sheet.close_sheet_js("sheet-basic")}
+                           phx-click={LesComponentsWeb.Components.Sheet.close_sheet("sheet-basic")}
                            aria-label="Close sheet"
                          />
                        </div>
@@ -51,7 +51,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                          <.button
                            variant="ghost"
                            size="sm"
-                           phx-click={LesComponentsWeb.Components.Sheet.close_sheet_js("sheet-basic")}
+                           phx-click={LesComponentsWeb.Components.Sheet.close_sheet("sheet-basic")}
                          >
                            Cancel
                          </.button>
@@ -75,7 +75,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                             <p class="text-xs text-gray-500">Use for navigation menus and filters.</p>
                             <.button
                               class="mt-3"
-                              phx-click={LesComponentsWeb.Components.Sheet.open_sheet_js("sheet-left", :left)}
+                              phx-click={LesComponentsWeb.Components.Sheet.open_sheet("sheet-left", :left)}
                             >
                               Open left sheet
                             </.button>
@@ -89,7 +89,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                                     size="sm"
                                     square
                                     icon="hero-x-mark"
-                                    phx-click={LesComponentsWeb.Components.Sheet.close_sheet_js("sheet-left", :left)}
+                                    phx-click={LesComponentsWeb.Components.Sheet.close_sheet("sheet-left", :left)}
                                   />
                                 </div>
                               </:header>
@@ -107,7 +107,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                             <p class="text-xs text-gray-500">Great for contextual details.</p>
                             <.button
                               class="mt-3"
-                              phx-click={LesComponentsWeb.Components.Sheet.open_sheet_js("sheet-right", :right)}
+                              phx-click={LesComponentsWeb.Components.Sheet.open_sheet("sheet-right", :right)}
                             >
                               Open right sheet
                             </.button>
@@ -121,7 +121,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                                     size="sm"
                                     square
                                     icon="hero-x-mark"
-                                    phx-click={LesComponentsWeb.Components.Sheet.close_sheet_js("sheet-right", :right)}
+                                    phx-click={LesComponentsWeb.Components.Sheet.close_sheet("sheet-right", :right)}
                                   />
                                 </div>
                               </:header>
@@ -139,7 +139,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                             <p class="text-xs text-gray-500">Ideal for command palettes or global search.</p>
                             <.button
                               class="mt-3"
-                              phx-click={LesComponentsWeb.Components.Sheet.open_sheet_js("sheet-top", :top)}
+                              phx-click={LesComponentsWeb.Components.Sheet.open_sheet("sheet-top", :top)}
                             >
                               Open top sheet
                             </.button>
@@ -153,7 +153,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                                     size="sm"
                                     square
                                     icon="hero-x-mark"
-                                    phx-click={LesComponentsWeb.Components.Sheet.close_sheet_js("sheet-top", :top)}
+                                    phx-click={LesComponentsWeb.Components.Sheet.close_sheet("sheet-top", :top)}
                                   />
                                 </div>
                               </:header>
@@ -176,7 +176,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                             <p class="text-xs text-gray-500">Perfect for mobile-friendly confirmations.</p>
                             <.button
                               class="mt-3"
-                              phx-click={LesComponentsWeb.Components.Sheet.open_sheet_js("sheet-bottom", :bottom)}
+                              phx-click={LesComponentsWeb.Components.Sheet.open_sheet("sheet-bottom", :bottom)}
                             >
                               Open bottom sheet
                             </.button>
@@ -190,7 +190,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                                     size="sm"
                                     square
                                     icon="hero-x-mark"
-                                    phx-click={LesComponentsWeb.Components.Sheet.close_sheet_js("sheet-bottom", :bottom)}
+                                    phx-click={LesComponentsWeb.Components.Sheet.close_sheet("sheet-bottom", :bottom)}
                                   />
                                 </div>
                               </:header>
@@ -214,7 +214,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                            """
                            <div class="space-y-4">
                              <.button
-                               phx-click={LesComponentsWeb.Components.Sheet.open_sheet_js("sheet-transparent", :right)}
+                               phx-click={LesComponentsWeb.Components.Sheet.open_sheet("sheet-transparent", :right)}
                              >
                                Open minimal sheet
                              </.button>
@@ -234,7 +234,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                                      size="sm"
                                      square
                                      icon="hero-x-mark"
-                                     phx-click={LesComponentsWeb.Components.Sheet.close_sheet_js("sheet-transparent")}
+                                     phx-click={LesComponentsWeb.Components.Sheet.close_sheet("sheet-transparent")}
                                    />
                                  </div>
                                </:header>
@@ -285,8 +285,8 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
         <section class="space-y-4">
           <h2 class="text-2xl font-semibold text-gray-900">Basic usage</h2>
           <p class="text-gray-600">
-            Trigger the sheet with <code>Sheet.open_sheet_js/2</code>
-            and close it with <code>Sheet.close_sheet_js/2</code>. Slot content for the header and footer keeps actions aligned with your design system.
+            Trigger the sheet with <code>Sheet.open_sheet/2</code>
+            and close it with <code>Sheet.close_sheet/2</code>. Slot content for the header and footer keeps actions aligned with your design system.
           </p>
           <.preview id="sheet-basic" example={@basic_example} />
         </section>
@@ -311,14 +311,14 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
           <h2 class="text-2xl font-semibold text-gray-900">Helper functions</h2>
           <div class="prose prose-gray max-w-none">
             <p>
-              <code>Sheet.open_sheet_js/2</code>
-              and <code>Sheet.close_sheet_js/2</code>
+              <code>Sheet.open_sheet/2</code>
+              and <code>Sheet.close_sheet/2</code>
               return <code>Phoenix.LiveView.JS</code>
               commands, making it easy to integrate with buttons or LiveView events.
             </p>
             <pre phx-no-curly-interpolation><code class="elixir">alias LesComponentsWeb.Components.Sheet
 
-    &lt;button phx-click={Sheet.open_sheet_js("account-sheet", :left)}&gt;
+    &lt;button phx-click={Sheet.open_sheet("account-sheet", :left)}&gt;
     Manage account
     &lt;/button&gt;</code></pre>
           </div>

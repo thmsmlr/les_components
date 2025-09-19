@@ -43,6 +43,9 @@ defmodule LesComponentsWeb.Components.Sheet do
   def sheet(assigns) do
     placement_atom = placement_to_atom(assigns.placement)
 
+    show_command = maybe_open(assigns.open, assigns.id, placement_atom)
+    hide_command = close_sheet(assigns.id, placement_atom)
+
     assigns =
       assigns
       |> assign(:placement_atom, placement_atom)
@@ -50,44 +53,45 @@ defmodule LesComponentsWeb.Components.Sheet do
       |> assign(:panel_hidden_class, panel_hidden_class(placement_atom))
       |> assign(:panel_position_class, panel_position_class(placement_atom))
       |> assign(:panel_size_class, panel_size_class(placement_atom))
-      |> assign(:backdrop_hidden_class, "opacity-0 pointer-events-none")
-      |> assign_new(:open?, fn -> assigns.open end)
-      |> assign(:close_command, close_sheet_js(assigns.id, placement_atom))
+      |> assign(:show_command, show_command)
+      |> assign(:hide_command, hide_command)
 
     ~H"""
-    <div id={"#{@id}-container"} class="relative">
+    <div
+      id={"#{@id}-container"}
+      class="relative"
+      phx-mounted={@show_command}
+      phx-remove={@hide_command}
+    >
       <div
         :if={@backdrop}
         id={@backdrop_id}
         class={[
-          "fixed inset-0 z-40 bg-base-content/50 transition-opacity duration-200 ease-out",
-          @backdrop_class,
-          if(@open?, do: "opacity-100", else: @backdrop_hidden_class)
+          "fixed inset-0 z-40 bg-base-content/50 transition-opacity duration-200 ease-out opacity-0 pointer-events-none",
+          @backdrop_class
         ]}
         aria-hidden="true"
-        phx-click={if(@close_on_backdrop_click?, do: @close_command, else: nil)}
+        phx-click={if(@close_on_backdrop_click?, do: @hide_command, else: nil)}
       />
 
       <div
         id={@id}
         role="dialog"
         aria-modal="true"
-        aria-hidden={!@open?}
         class={[
-          "fixed z-50 flex h-full flex-col bg-white shadow-2xl transition-transform duration-300 ease-out will-change-transform focus:outline-none",
+          "fixed z-50 flex h-full flex-col bg-white shadow-2xl transition-transform will-change-transform focus:outline-none hidden pointer-events-none",
           @panel_position_class,
           @panel_size_class,
-          unless(@open?, do: @panel_hidden_class),
-          unless(@open?, do: "pointer-events-none"),
+          @panel_hidden_class,
           @panel_class
         ]}
-        phx-window-keydown={if(@close_on_escape?, do: @close_command, else: nil)}
+        phx-window-keydown={if(@close_on_escape?, do: @hide_command, else: nil)}
         phx-key="escape"
         tabindex="-1"
         {@rest}
       >
         <div class="flex h-full flex-col">
-          <div :if={Enum.any?(@header)} class="border-b border-base-300 px-6 py-4">
+          <div :if={@header != []} class="border-b border-base-300 px-6 py-4">
             {render_slot(@header)}
           </div>
 
@@ -98,7 +102,7 @@ defmodule LesComponentsWeb.Components.Sheet do
             {render_slot(@inner_block)}
           </div>
 
-          <div :if={Enum.any?(@footer)} class="border-t border-base-300 px-6 py-4">
+          <div :if={@footer != []} class="border-t border-base-300 px-6 py-4">
             {render_slot(@footer)}
           </div>
         </div>
@@ -110,18 +114,23 @@ defmodule LesComponentsWeb.Components.Sheet do
   @doc """
   Returns a `Phoenix.LiveView.JS` command that opens the sheet.
   """
-  def open_sheet_js(id), do: open_sheet_js(id, :right)
+  def open_sheet(id), do: open_sheet(id, :right)
 
-  def open_sheet_js(id, placement) when placement in @placements do
+  def open_sheet(id, placement) when placement in @placements do
     panel = "##{id}"
     backdrop = "##{backdrop_id(id)}"
     hidden_class = panel_hidden_class(placement)
+    visible_class = panel_visible_class(placement)
 
     %JS{}
+    |> JS.show(
+      to: panel,
+      display: "flex",
+      transition: {"transition ease-out duration-500", hidden_class, visible_class}
+    )
     |> JS.remove_class("pointer-events-none", to: panel)
-    |> JS.remove_class(hidden_class, to: panel)
-    |> JS.show(to: panel)
-    |> JS.remove_class("opacity-0 pointer-events-none", to: backdrop)
+    |> JS.remove_class("pointer-events-none", to: backdrop)
+    |> JS.remove_class("opacity-0", to: backdrop)
     |> JS.add_class("opacity-100", to: backdrop)
     |> JS.focus(to: panel)
   end
@@ -129,21 +138,27 @@ defmodule LesComponentsWeb.Components.Sheet do
   @doc """
   Returns a `Phoenix.LiveView.JS` command that closes the sheet.
   """
-  def close_sheet_js(id), do: close_sheet_js(id, :right)
+  def close_sheet(id), do: close_sheet(id, :right)
 
-  def close_sheet_js(id, placement) when placement in @placements do
+  def close_sheet(id, placement) when placement in @placements do
     panel = "##{id}"
     backdrop = "##{backdrop_id(id)}"
     hidden_class = panel_hidden_class(placement)
+    visible_class = panel_visible_class(placement)
 
     %JS{}
-    |> JS.add_class(hidden_class, to: panel)
     |> JS.add_class("pointer-events-none", to: panel)
-    |> JS.hide(to: panel, transition: {"transition ease-in duration-200", "", "hidden"})
+    |> JS.hide(
+      to: panel,
+      transition: {"transition ease-in duration-300", visible_class, hidden_class}
+    )
     |> JS.add_class("pointer-events-none", to: backdrop)
     |> JS.remove_class("opacity-100", to: backdrop)
     |> JS.add_class("opacity-0", to: backdrop)
   end
+
+  defp maybe_open(true, id, placement), do: open_sheet(id, placement)
+  defp maybe_open(false, _id, _placement), do: nil
 
   defp backdrop_id(id), do: "#{id}-backdrop"
 
@@ -156,6 +171,11 @@ defmodule LesComponentsWeb.Components.Sheet do
   defp panel_hidden_class(:left), do: "-translate-x-full"
   defp panel_hidden_class(:top), do: "-translate-y-full"
   defp panel_hidden_class(:bottom), do: "translate-y-full"
+
+  defp panel_visible_class(:right), do: "translate-x-0"
+  defp panel_visible_class(:left), do: "translate-x-0"
+  defp panel_visible_class(:top), do: "translate-y-0"
+  defp panel_visible_class(:bottom), do: "translate-y-0"
 
   defp panel_position_class(:right), do: "inset-y-0 right-0"
   defp panel_position_class(:left), do: "inset-y-0 left-0"

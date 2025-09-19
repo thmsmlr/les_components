@@ -110,7 +110,7 @@ defmodule LesComponentsWeb.Layouts do
         label: "Copy to Clipboard Button",
         href: ~p"/docs/components/copy-to-clipboard-button"
       },
-      %{page: "dialog", label: "Dialog", href: ~p"/docs/components/dialog"},
+      %{page: "modal", label: "Modal", href: ~p"/docs/components/modal"},
       %{page: "dropdown", label: "Dropdown", href: ~p"/docs/components/dropdown"},
       %{page: "input", label: "Input", href: ~p"/docs/components/input"},
       %{page: "loading", label: "Loading", href: ~p"/docs/components/loading"},
@@ -156,7 +156,7 @@ defmodule LesComponentsWeb.Layouts do
               square
               icon="hero-bars-3"
               class="lg:hidden"
-              phx-click={Sheet.open_sheet_js(@sheet_id, :left)}
+              phx-click={Sheet.open_sheet(@sheet_id, :left)}
               aria-label="Open navigation"
             />
 
@@ -194,7 +194,7 @@ defmodule LesComponentsWeb.Layouts do
               size="sm"
               square
               icon="hero-x-mark"
-              phx-click={Sheet.close_sheet_js(@sheet_id, :left)}
+              phx-click={Sheet.close_sheet(@sheet_id, :left)}
               aria-label="Close navigation"
             />
           </div>
@@ -245,7 +245,7 @@ defmodule LesComponentsWeb.Layouts do
                   square
                   icon="hero-bars-3"
                   class="lg:hidden shrink-0"
-                  phx-click={Sheet.open_sheet_js(@sheet_id, :left)}
+                  phx-click={Sheet.open_sheet(@sheet_id, :left)}
                   aria-label="Open component navigation"
                 />
 
