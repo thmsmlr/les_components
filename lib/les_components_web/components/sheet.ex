@@ -126,7 +126,7 @@ defmodule LesComponentsWeb.Components.Sheet do
     |> JS.show(
       to: panel,
       display: "flex",
-      transition: {"transition ease-out duration-500", hidden_class, visible_class}
+      transition: {"transition ease-out duration-250", hidden_class, visible_class}
     )
     |> JS.remove_class("pointer-events-none", to: panel)
     |> JS.remove_class("pointer-events-none", to: backdrop)
@@ -150,7 +150,7 @@ defmodule LesComponentsWeb.Components.Sheet do
     |> JS.add_class("pointer-events-none", to: panel)
     |> JS.hide(
       to: panel,
-      transition: {"transition ease-in duration-300", visible_class, hidden_class}
+      transition: {"transition ease-in duration-200", visible_class, hidden_class}
     )
     |> JS.add_class("pointer-events-none", to: backdrop)
     |> JS.remove_class("opacity-100", to: backdrop)
