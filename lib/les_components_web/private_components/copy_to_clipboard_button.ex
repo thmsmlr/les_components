@@ -1,4 +1,4 @@
-defmodule LesComponentsWeb.Components.CopyToClipboardButton do
+defmodule LesComponentsWeb.PrivateComponents.CopyToClipboardButton do
   use Phoenix.Component
 
   import LesComponentsWeb.Components.Button

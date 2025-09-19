@@ -25,7 +25,6 @@ defmodule LesComponentsWeb.Router do
     live "/docs/components/breadcrumb", Docs.Components.BreadcrumbLive
     live "/docs/components/button", Docs.Components.ButtonLive
     live "/docs/components/card", Docs.Components.CardLive
-    live "/docs/components/copy-to-clipboard-button", Docs.Components.CopyToClipboardButtonLive
     live "/docs/components/modal", Docs.Components.ModalLive
     live "/docs/components/dropdown", Docs.Components.DropdownLive
     live "/docs/components/sheet", Docs.Components.SheetLive
@@ -35,6 +34,7 @@ defmodule LesComponentsWeb.Router do
     live "/docs/components/separator", Docs.Components.SeparatorLive
     live "/docs/components/tabs", Docs.Components.TabsLive
     live "/docs/components/tooltip", Docs.Components.TooltipLive
+    live "/docs/layouts/sidebar", Docs.Layouts.SidebarLive
   end
 
   # Other scopes may use custom stacks.

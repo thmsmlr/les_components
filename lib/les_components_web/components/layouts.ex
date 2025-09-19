@@ -97,31 +97,48 @@ defmodule LesComponentsWeb.Layouts do
   slot :inner_block, required: true
 
   def documentation(assigns) do
-    doc_pages = [
-      %{page: "accordion", label: "Accordion", href: ~p"/docs/components/accordion"},
-      %{page: "alert", label: "Alert", href: ~p"/docs/components/alert"},
-      %{page: "avatar", label: "Avatar", href: ~p"/docs/components/avatar"},
-      %{page: "badge", label: "Badge", href: ~p"/docs/components/badge"},
-      %{page: "breadcrumb", label: "Breadcrumb", href: ~p"/docs/components/breadcrumb"},
-      %{page: "button", label: "Button", href: ~p"/docs/components/button"},
-      %{page: "card", label: "Card", href: ~p"/docs/components/card"},
+    doc_sections = [
       %{
-        page: "copy_to_clipboard_button",
-        label: "Copy to Clipboard Button",
-        href: ~p"/docs/components/copy-to-clipboard-button"
+        id: :layouts,
+        label: "Layouts",
+        pages: [
+          %{page: "sidebar", label: "Sidebar", href: ~p"/docs/layouts/sidebar"}
+        ]
       },
-      %{page: "modal", label: "Modal", href: ~p"/docs/components/modal"},
-      %{page: "dropdown", label: "Dropdown", href: ~p"/docs/components/dropdown"},
-      %{page: "input", label: "Input", href: ~p"/docs/components/input"},
-      %{page: "loading", label: "Loading", href: ~p"/docs/components/loading"},
-      %{page: "popover", label: "Popover", href: ~p"/docs/components/popover"},
-      %{page: "sheet", label: "Sheet", href: ~p"/docs/components/sheet"},
-      %{page: "separator", label: "Separator", href: ~p"/docs/components/separator"},
-      %{page: "tabs", label: "Tabs", href: ~p"/docs/components/tabs"},
-      %{page: "tooltip", label: "Tooltip", href: ~p"/docs/components/tooltip"}
+      %{
+        id: :components,
+        label: "Components",
+        pages: [
+          %{page: "accordion", label: "Accordion", href: ~p"/docs/components/accordion"},
+          %{page: "alert", label: "Alert", href: ~p"/docs/components/alert"},
+          %{page: "avatar", label: "Avatar", href: ~p"/docs/components/avatar"},
+          %{page: "badge", label: "Badge", href: ~p"/docs/components/badge"},
+          %{page: "breadcrumb", label: "Breadcrumb", href: ~p"/docs/components/breadcrumb"},
+          %{page: "button", label: "Button", href: ~p"/docs/components/button"},
+          %{page: "card", label: "Card", href: ~p"/docs/components/card"},
+          %{page: "modal", label: "Modal", href: ~p"/docs/components/modal"},
+          %{page: "dropdown", label: "Dropdown", href: ~p"/docs/components/dropdown"},
+          %{page: "input", label: "Input", href: ~p"/docs/components/input"},
+          %{page: "loading", label: "Loading", href: ~p"/docs/components/loading"},
+          %{page: "popover", label: "Popover", href: ~p"/docs/components/popover"},
+          %{page: "sheet", label: "Sheet", href: ~p"/docs/components/sheet"},
+          %{page: "separator", label: "Separator", href: ~p"/docs/components/separator"},
+          %{page: "tabs", label: "Tabs", href: ~p"/docs/components/tabs"},
+          %{page: "tooltip", label: "Tooltip", href: ~p"/docs/components/tooltip"}
+        ]
+      }
     ]
 
-    current_doc_page = Enum.find(doc_pages, &(&1.page == assigns.current_page))
+    current_section =
+      Enum.find(doc_sections, fn section ->
+        Enum.any?(section.pages, &(&1.page == assigns.current_page))
+      end)
+
+    current_doc_page =
+      case current_section do
+        %{pages: pages} -> Enum.find(pages, &(&1.page == assigns.current_page))
+        _ -> nil
+      end
 
     fallback_label =
       assigns.current_page
@@ -135,13 +152,20 @@ defmodule LesComponentsWeb.Layouts do
         _ -> fallback_label
       end
 
+    current_section_label =
+      case current_section do
+        %{label: label} -> label
+        _ -> "Documentation"
+      end
+
     sheet_id = "docs-nav-sheet"
 
     assigns =
       assign(assigns,
-        doc_pages: doc_pages,
+        doc_sections: doc_sections,
         current_doc_page: current_doc_page,
         current_label: current_label,
+        current_section_label: current_section_label,
         sheet_id: sheet_id
       )
 
@@ -157,7 +181,7 @@ defmodule LesComponentsWeb.Layouts do
               icon="hero-bars-3"
               class="lg:hidden"
               phx-click={Sheet.open_sheet(@sheet_id, :left)}
-              aria-label="Open navigation"
+              aria-label="Open documentation navigation"
             />
 
             <a href={~p"/"} class="flex items-center gap-2">
@@ -166,7 +190,9 @@ defmodule LesComponentsWeb.Layouts do
             </a>
 
             <div class="ml-2 hidden flex-col lg:flex">
-              <span class="text-xs uppercase tracking-wide text-base-content/60">Component</span>
+              <span class="text-xs uppercase tracking-wide text-base-content/60">
+                {@current_section_label}
+              </span>
               <span class="text-sm font-medium text-base-content">{@current_label}</span>
             </div>
           </div>
@@ -186,8 +212,8 @@ defmodule LesComponentsWeb.Layouts do
         <:header>
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-xs uppercase tracking-wide text-base-content/60">Components</p>
-              <p class="text-sm font-semibold text-base-content">Documentation</p>
+              <p class="text-xs uppercase tracking-wide text-base-content/60">Documentation</p>
+              <p class="text-sm font-semibold text-base-content">{@current_section_label}</p>
             </div>
             <.button
               variant="ghost"
@@ -200,30 +226,12 @@ defmodule LesComponentsWeb.Layouts do
           </div>
         </:header>
 
-        <nav>
-          <ul class="space-y-1">
-            <.doc_nav_item
-              :for={page <- @doc_pages}
-              current_page={@current_page}
-              page={page.page}
-              href={page.href}
-              class="text-sm"
-            >
-              {page.label}
-            </.doc_nav_item>
-          </ul>
-        </nav>
-      </Sheet.sheet>
-
-      <div class="lg:flex">
-        <aside class="hidden lg:block lg:w-72 lg:border-r lg:border-base-300 lg:bg-base-200/60 lg:px-4 lg:py-8">
-          <div class="flex items-center gap-2">
-            <p class="text-sm font-semibold text-base-content">Components</p>
-          </div>
-          <nav class="mt-6">
-            <ul class="space-y-1">
+        <nav class="mt-6 space-y-6">
+          <div :for={section <- @doc_sections}>
+            <p class="text-xs uppercase tracking-wide text-base-content/50">{section.label}</p>
+            <ul class="mt-3 space-y-1">
               <.doc_nav_item
-                :for={page <- @doc_pages}
+                :for={page <- section.pages}
                 current_page={@current_page}
                 page={page.page}
                 href={page.href}
@@ -232,6 +240,27 @@ defmodule LesComponentsWeb.Layouts do
                 {page.label}
               </.doc_nav_item>
             </ul>
+          </div>
+        </nav>
+      </Sheet.sheet>
+
+      <div class="lg:flex">
+        <aside class="hidden lg:block lg:w-72 lg:border-r lg:border-base-300 lg:bg-base-200/60 lg:px-4 lg:py-8">
+          <nav class="space-y-6">
+            <div :for={section <- @doc_sections}>
+              <p class="text-xs uppercase tracking-wide text-base-content/50">{section.label}</p>
+              <ul class="mt-3 space-y-1">
+                <.doc_nav_item
+                  :for={page <- section.pages}
+                  current_page={@current_page}
+                  page={page.page}
+                  href={page.href}
+                  class="text-sm"
+                >
+                  {page.label}
+                </.doc_nav_item>
+              </ul>
+            </div>
           </nav>
         </aside>
 
@@ -246,11 +275,11 @@ defmodule LesComponentsWeb.Layouts do
                   icon="hero-bars-3"
                   class="lg:hidden shrink-0"
                   phx-click={Sheet.open_sheet(@sheet_id, :left)}
-                  aria-label="Open component navigation"
+                  aria-label="Open documentation navigation"
                 />
 
                 <.breadcrumb variant="minimal" class="flex-none !w-auto">
-                  <.breadcrumb_item>Components</.breadcrumb_item>
+                  <.breadcrumb_item>{@current_section_label}</.breadcrumb_item>
                   <.breadcrumb_separator type="chevron" />
                   <.breadcrumb_item>{@current_label}</.breadcrumb_item>
                 </.breadcrumb>

@@ -2,7 +2,7 @@ defmodule LesComponentsWeb.Components.Preview do
   use Phoenix.Component
 
   import LesComponentsWeb.Components.Tabs
-  import LesComponentsWeb.Components.CopyToClipboardButton
+  import LesComponentsWeb.PrivateComponents.CopyToClipboardButton
 
   # Helper function to format Elixir code with syntax highlighting
   defp highlight_elixir_code(source) do
