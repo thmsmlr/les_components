@@ -4,7 +4,6 @@
 - Autocomplete
 - Brand
 - Calendar
-- Callout
 - Chart
 - Checkbox
 - Command
@@ -14,7 +13,6 @@
 - Field
 - Heading
 - Icon
-- Modal
 - Navbar
 - Pagination
 - Pillbox
@@ -32,4 +30,3 @@
 
 ## Notes
 - `Sheet` currently covers the Flux "Sidebar" pattern.
-- Review existing `Alert` versus Flux "Callout" to decide whether to converge on a single API or keep both patterns.

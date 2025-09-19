@@ -53,7 +53,7 @@ A comprehensive Phoenix LiveView component library with shadcn/ui-inspired styli
 - [ ] **Skeleton** - Loading placeholder components
 
 #### Overlay Components
-- [ ] **Dialog** - Modal dialogs with backdrop
+- [ ] **Modal** - Modal overlays with backdrop
 - [ ] **Sheet** - Side panel/drawer component
 - [ ] **Popover** - Floating content containers
 - [ ] **Tooltip** - Hover and focus tooltips
