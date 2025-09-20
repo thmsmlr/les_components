@@ -355,8 +355,7 @@ defmodule LesComponentsWeb.Docs.Components.AvatarLive do
                            </div>
                            """,
                            imports: [
-                             LesComponentsWeb.Components.Avatar,
-                             LesComponentsWeb.CoreComponents
+                             LesComponentsWeb.Components.Avatar
                            ]
                          )
 

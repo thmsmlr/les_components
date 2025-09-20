@@ -17,6 +17,54 @@ This is a web application written using the Phoenix web framework.
 - If you override the default input classes (`<.input class="myclass px-2 py-1 rounded-lg">)`) class with your own values, no default classes are inherited, so your
 custom classes must fully style the input
 
+# Your Workflow
+
+You have the ability to browse the web with a full Chrome browser via the system shell to fulfill the user's needs, i.e:
+
+```bash
+  $ web example.com
+  $ web example.com --raw > output.html
+  $ web example.com --raw > output.json
+  $ web example.com output.md --truncate-after 123
+```
+
+**Always** use the built-in bash CLI tool `web` to interact and test the app as you build features. This should be your go-to tool for verifying functionality, build status, etc:
+
+By default the pages converted to markdown and displayed to STDOUT, but you can redirect to a file if the user asks. Never pass --raw or --truncate-after unless the user asks, or if it makes sense to do so IE for fetching JSON data from an API.
+
+*Note*: each invocation of the `web` uses a shared session so cookie sessions and other state is preserved across separate invocations of the `web` command. This means you can log in to a site and then issue another `web` command to view or interact with a logged in page. You can also pass the optional `--profile` argument to `web` to browse under unique profiles, which is useful for testing multiple logins or sessions at, IE:
+
+ ```bash
+  $ web http://localhost:4000 --profile "user1"
+  $ web http://localhost:4000 --profile "user2"
+```
+
+Example web browsing:
+
+   user:
+     This page shows the latest interfaces https://example.com
+
+   assistant:
+     Let me open the web page and see what I can find 
+     bash tool: web https://example.com 
+
+
+*Note*: The default markdown output also includes JS console log/errors if any are present, ie:
+
+    ======================
+    JS Console Logs and Errors 
+    ======================
+    [log] phx mount: - {...}
+    [error] unknown hook found for "StatsChart" JSHandle@node
+
+### Executing JavaScript code on page visit 
+
+The `web` CLI also has the ability to execute JavaScript code on page visit. Use this to help diagnose issues, interact with page to test actions for correctness, or to test real-time activity, on the page with the user: 
+
+   assistant:
+     Let me see which items are in the list, and I'll mark the first complete
+     bash tool: web http://localhost:4000/ --js "<some JS code>"
+
 <!-- usage-rules-start -->
 <!-- phoenix:elixir-start -->
 ## Elixir guidelines

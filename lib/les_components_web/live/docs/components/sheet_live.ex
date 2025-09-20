@@ -257,8 +257,7 @@ defmodule LesComponentsWeb.Docs.Components.SheetLive do
                            """,
                            imports: [
                              LesComponentsWeb.Components.Sheet,
-                             LesComponentsWeb.Components.Button,
-                             LesComponentsWeb.Components.Input
+                             LesComponentsWeb.Components.Button
                            ]
                          )
 

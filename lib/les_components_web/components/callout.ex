@@ -307,7 +307,7 @@ defmodule LesComponentsWeb.Components.Callout do
     <section
       role="status"
       id={@id}
-      phx-hook={@dismissible? && ".CalloutDismiss"}
+      phx-hook=".CalloutDismiss"
       class={[
         "relative w-full overflow-hidden rounded-xl border p-4 transition-colors",
         @palette.background,
@@ -386,7 +386,7 @@ defmodule LesComponentsWeb.Components.Callout do
       </div>
     </section>
 
-    <script :if={@dismissible?} :type={Phoenix.LiveView.ColocatedHook} name=".CalloutDismiss">
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".CalloutDismiss">
       export default {
         mounted() {
           this.handleClick = (event) => {

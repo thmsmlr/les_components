@@ -45,11 +45,10 @@ defmodule LesComponentsWeb.Components.Preview do
       unique_id = :erlang.unique_integer([:positive, :monotonic])
       mod_name = String.to_atom("Elixir.PreviewComponent#{unique_id}")
 
-      # Create import statements
-      import_statements =
+      render_imports =
         imports
-        |> Enum.map(&"import #{inspect(&1)}")
-        |> Enum.join("\n  ")
+        |> Enum.map(&"          import #{inspect(&1)}\n")
+        |> Enum.join()
 
       # Indent every line of the source to match the heredoc closing indent
       indented_source =
@@ -62,18 +61,23 @@ defmodule LesComponentsWeb.Components.Preview do
       module_src = """
       defmodule #{mod_name} do
         use Phoenix.Component
-        #{import_statements}
+
+        @doc false
+        def __phoenix_component_verify__(_module), do: :ok
 
         def render(assigns) do
-          ~H\"\"\"
+#{render_imports}          ~H\"\"\"
       #{indented_source}
           \"\"\"
         end
       end
       """
 
-      # Compile the module
-      [{module, _bin}] = Code.compile_string(module_src)
+      component_file = "preview_component_#{unique_id}.ex"
+
+      # Compile the module and ensure it is loaded for component verification.
+      [{module, _bin}] = Code.compile_string(module_src, component_file)
+      _ = Code.ensure_loaded(module)
 
       # Return map with both source and compiled module
       %{

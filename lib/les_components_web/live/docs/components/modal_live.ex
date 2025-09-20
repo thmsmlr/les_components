@@ -43,8 +43,7 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
                    imports: [
                      LesComponentsWeb.Components.Modal,
                      LesComponentsWeb.Components.Button,
-                     LesComponentsWeb.Components.Input,
-                     Phoenix.LiveView.JS
+                     LesComponentsWeb.Components.Input
                    ]
                  )
 
@@ -139,8 +138,7 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
                              imports: [
                                LesComponentsWeb.Components.Modal,
                                LesComponentsWeb.Components.Button,
-                               LesComponentsWeb.Components.Input,
-                               Phoenix.LiveView.JS
+                               LesComponentsWeb.Components.Input
                              ]
                            )
 
