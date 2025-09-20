@@ -20,15 +20,15 @@ defmodule LesComponentsWeb.Docs.Components.CalloutLive do
                          <:text>The default callout is great for neutral announcements and onboarding notes.</:text>
                        </.callout>
 
-                       <.callout variant="success" icon="hero-check-circle" title="Ready to launch">
+                       <.callout variant="success" icon_name="hero-check-circle" title="Ready to launch">
                          <:text>Your deploy finished successfully. Keep an eye on metrics as traffic ramps up.</:text>
                        </.callout>
 
-                       <.callout variant="warning" icon="hero-exclamation-triangle" title="Payments delayed">
+                       <.callout variant="warning" icon_name="hero-exclamation-triangle" title="Payments delayed">
                          <:text>We are retrying pending transactions. No action required unless you see declines.</:text>
                        </.callout>
 
-                       <.callout variant="danger" icon="hero-fire" title="Incident in progress">
+                       <.callout variant="danger" icon_name="hero-fire" title="Incident in progress">
                          <:text>We detected elevated error rates. Engineers are actively investigating.</:text>
                        </.callout>
                      </div>
@@ -56,7 +56,7 @@ defmodule LesComponentsWeb.Docs.Components.CalloutLive do
 
   @inline_actions_example compile_component(
                             """
-                            <.callout inline color="violet" icon="hero-sparkles">
+                            <.callout inline color="violet" icon_name="hero-sparkles">
                               <:heading>Upgrade to Pro</:heading>
                               <:text>Unlock unlimited projects, private components, and priority support.</:text>
                               <:actions>
@@ -95,7 +95,7 @@ defmodule LesComponentsWeb.Docs.Components.CalloutLive do
                              dismissible
                              inline
                              color="sky"
-                             icon="hero-information-circle"
+                             icon_name="hero-information-circle"
                              title="Beta available"
                              description="Love trying new things? Switch to the beta dashboard any time."
                              dismiss_label="Close callout"
@@ -116,11 +116,11 @@ defmodule LesComponentsWeb.Docs.Components.CalloutLive do
   @custom_color_example compile_component(
                           """
                           <div class="space-y-4">
-                            <.callout color="emerald" icon="hero-leaf" title="Sustainability report">
+                            <.callout color="emerald" icon_name="hero-leaf" title="Sustainability report">
                               <:text>Download the 2024 ESG summary to see how we reduced emissions by 28%. </:text>
                             </.callout>
 
-                            <.callout color="cyan" title="API usage" icon="hero-chart-bar">
+                            <.callout color="cyan" title="API usage" icon_name="hero-chart-bar">
                               <:text>You're at 72% of this month's allocation. Configure alerts to avoid throttling.</:text>
                               <:actions>
                                 <.button size="sm" variant="outline">Set usage alert</.button>
@@ -136,7 +136,7 @@ defmodule LesComponentsWeb.Docs.Components.CalloutLive do
 
   @rich_content_example compile_component(
                           """
-                          <.callout icon="hero-academic-cap" title="Campus onboarding">
+                          <.callout icon_name="hero-academic-cap" title="Campus onboarding">
                             <:text>Here's what new students should complete this week.</:text>
                             <ul class="space-y-2 text-sm text-inherit">
                               <li class="flex items-start gap-2">

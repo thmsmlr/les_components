@@ -11,14 +11,14 @@ defmodule LesComponentsWeb.Components.Callout do
 
       <.callout title="Update available" description="Install the latest release to get new features." />
 
-      <.callout variant="success" icon="hero-check-circle" title="Launch complete">
+      <.callout variant="success" icon_name="hero-check-circle" title="Launch complete">
         <:text>Your deployment finished without any issues.</:text>
         <:actions>
           <.button size="sm">View logs</.button>
         </:actions>
       </.callout>
 
-      <.callout color="violet" inline icon="hero-sparkles" dismissible>
+      <.callout color="violet" inline icon_name="hero-sparkles" dismissible>
         <:heading>Upgrade to Pro</:heading>
         <:text>Unlock unlimited projects, priority support, and custom domains.</:text>
         <:actions>
@@ -219,7 +219,7 @@ defmodule LesComponentsWeb.Components.Callout do
     values: [nil | @allowed_colors],
     doc: "Override the callout color palette"
 
-  attr :icon, :string,
+  attr :icon_name, :string,
     default: nil,
     doc: "Optional icon to display inside the callout"
 
@@ -265,7 +265,7 @@ defmodule LesComponentsWeb.Components.Callout do
 
   attr :rest, :global, doc: "Additional HTML attributes"
 
-  slot :icon_slot, doc: "Custom icon slot"
+  slot :icon, doc: "Custom icon slot"
   slot :heading, doc: "Custom heading content"
   slot :text, doc: "Supporting text content"
   slot :actions, doc: "Call-to-action buttons or links"
@@ -279,7 +279,7 @@ defmodule LesComponentsWeb.Components.Callout do
 
     has_heading_slot? = slot_assigned?(assigns.heading)
     has_text_slot? = slot_assigned?(assigns.text)
-    has_icon_slot? = slot_assigned?(assigns.icon_slot)
+    has_icon_slot? = slot_assigned?(assigns.icon)
     has_actions? = slot_assigned?(assigns.actions)
     has_controls? = slot_assigned?(assigns.controls)
     has_inner_block? = slot_assigned?(assigns.inner_block)
@@ -298,7 +298,7 @@ defmodule LesComponentsWeb.Components.Callout do
       |> assign(:has_heading_slot?, has_heading_slot?)
       |> assign(:has_text_slot?, has_text_slot?)
       |> assign(:has_icon_slot?, has_icon_slot?)
-      |> assign(:has_icon?, has_icon_slot? or not is_nil(assigns.icon))
+      |> assign(:has_icon?, has_icon_slot? or not is_nil(assigns.icon_name))
       |> assign(:has_actions?, has_actions?)
       |> assign(:has_controls?, has_controls?)
       |> assign(:inline_actions?, assigns.inline and has_actions?)
@@ -334,10 +334,10 @@ defmodule LesComponentsWeb.Components.Callout do
             ]}
           >
             <%= if @has_icon_slot? do %>
-              {render_slot(@icon_slot)}
+              {render_slot(@icon)}
             <% else %>
-              <%= if @icon do %>
-                <.icon name={@icon} class={"h-5 w-5 #{@palette.icon_color}"} />
+              <%= if @icon_name do %>
+                <.icon name={@icon_name} class={"h-5 w-5 #{@palette.icon_color}"} />
               <% end %>
             <% end %>
           </div>
