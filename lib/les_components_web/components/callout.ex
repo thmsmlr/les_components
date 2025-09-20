@@ -323,7 +323,7 @@ defmodule LesComponentsWeb.Components.Callout do
     >
       <div class={[
         "flex w-full gap-4",
-        @inline_actions? && "flex-col items-start gap-4 md:flex-row md:items-center"
+        @inline_actions? && "flex-wrap items-start md:items-center"
       ]}>
         <div class="flex flex-1 gap-3">
           <div
@@ -380,7 +380,10 @@ defmodule LesComponentsWeb.Components.Callout do
           </button>
         </div>
 
-        <div :if={@inline_actions?} class="flex flex-wrap items-center gap-2 md:justify-end">
+        <div
+          :if={@inline_actions?}
+          class="flex flex-wrap items-center gap-2 w-full justify-end md:w-auto"
+        >
           {render_slot(@actions)}
         </div>
       </div>
