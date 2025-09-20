@@ -110,7 +110,7 @@ defmodule LesComponentsWeb.Layouts do
         label: "Components",
         pages: [
           %{page: "accordion", label: "Accordion", href: ~p"/docs/components/accordion"},
-          %{page: "alert", label: "Alert", href: ~p"/docs/components/alert"},
+          %{page: "callout", label: "Callout", href: ~p"/docs/components/callout"},
           %{page: "avatar", label: "Avatar", href: ~p"/docs/components/avatar"},
           %{page: "badge", label: "Badge", href: ~p"/docs/components/badge"},
           %{page: "breadcrumb", label: "Breadcrumb", href: ~p"/docs/components/breadcrumb"},

@@ -46,7 +46,7 @@ A comprehensive Phoenix LiveView component library with shadcn/ui-inspired styli
 ### 🎯 High Priority Components (Next Phase)
 
 #### Feedback Components
-- [ ] **Alert** - Success, warning, error, and info alerts
+- [ ] **Callout** - Highlight announcements, statuses, and contextual guidance
 - [ ] **Toast** - Temporary notification messages
 - [ ] **Progress** - Progress bars with various states
 - [ ] **Spinner** - Loading indicators

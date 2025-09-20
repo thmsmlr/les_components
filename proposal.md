@@ -180,7 +180,7 @@ defmodule Mix.Tasks.LesComponents.Install do
   @base_url "https://raw.githubusercontent.com/#{@github_repo}/#{@github_branch}"
   
   @available_components [
-    "accordion", "alert", "avatar", "badge", "breadcrumb", "button", 
+    "accordion", "callout", "avatar", "badge", "breadcrumb", "button", 
     "card", "dialog", "dropdown", "input", "loading", "popover", 
     "separator", "tabs", "tooltip", "copy_to_clipboard_button"
   ]
