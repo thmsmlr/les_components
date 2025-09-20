@@ -256,7 +256,7 @@ defmodule LesComponentsWeb.Components.Callout do
     doc: "Automatically collapse the callout after the dismiss control runs"
 
   attr :id, :string,
-    default: nil,
+    default: "",
     doc: "DOM id for the callout container"
 
   attr :class, :string,
@@ -284,11 +284,15 @@ defmodule LesComponentsWeb.Components.Callout do
     has_controls? = slot_assigned?(assigns.controls)
     has_inner_block? = slot_assigned?(assigns.inner_block)
 
+    callout_id =
+      case assigns[:id] do
+        id when is_binary(id) and id != "" -> id
+        _ -> "callout-#{System.unique_integer()}"
+      end
+
     assigns =
       assigns
-      |> assign_new(:id, fn ->
-        "callout-" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
-      end)
+      |> assign(:id, callout_id)
       |> assign(:palette, palette)
       |> assign(:color_name, color_name)
       |> assign(:has_heading_slot?, has_heading_slot?)

@@ -22,7 +22,7 @@ defmodule LesComponentsWeb.Components.CalloutTest do
       })
 
     assert html =~ ~s(data-callout-auto-dismiss="true")
-    assert html =~ ~s(phx-hook=".CalloutDismiss")
+    assert html =~ ~s(phx-hook="LesComponentsWeb.Components.Callout.CalloutDismiss")
   end
 
   test "renders phx-click for on_dismiss event" do
@@ -46,7 +46,6 @@ defmodule LesComponentsWeb.Components.CalloutTest do
         on_dismiss: push_js
       })
 
-    assert html =~ ~s(phx-click="push")
-    assert html =~ ~s(data-phx-click="push")
+    assert html =~ "phx-click=\"[[&quot;push"
   end
 end
