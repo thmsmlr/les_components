@@ -121,19 +121,19 @@ defmodule LesComponentsWeb.Layouts do
         label: "Components",
         pages: [
           %{page: "accordion", label: "Accordion", href: ~p"/docs/components/accordion"},
-          %{page: "callout", label: "Callout", href: ~p"/docs/components/callout"},
           %{page: "avatar", label: "Avatar", href: ~p"/docs/components/avatar"},
           %{page: "badge", label: "Badge", href: ~p"/docs/components/badge"},
           %{page: "breadcrumb", label: "Breadcrumb", href: ~p"/docs/components/breadcrumb"},
           %{page: "button", label: "Button", href: ~p"/docs/components/button"},
+          %{page: "callout", label: "Callout", href: ~p"/docs/components/callout"},
           %{page: "card", label: "Card", href: ~p"/docs/components/card"},
-          %{page: "modal", label: "Modal", href: ~p"/docs/components/modal"},
           %{page: "dropdown", label: "Dropdown", href: ~p"/docs/components/dropdown"},
           %{page: "input", label: "Input", href: ~p"/docs/components/input"},
           %{page: "loading", label: "Loading", href: ~p"/docs/components/loading"},
+          %{page: "modal", label: "Modal", href: ~p"/docs/components/modal"},
           %{page: "popover", label: "Popover", href: ~p"/docs/components/popover"},
-          %{page: "sheet", label: "Sheet", href: ~p"/docs/components/sheet"},
           %{page: "separator", label: "Separator", href: ~p"/docs/components/separator"},
+          %{page: "sheet", label: "Sheet", href: ~p"/docs/components/sheet"},
           %{page: "tabs", label: "Tabs", href: ~p"/docs/components/tabs"},
           %{page: "tooltip", label: "Tooltip", href: ~p"/docs/components/tooltip"}
         ]
