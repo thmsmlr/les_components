@@ -11,6 +11,7 @@ defmodule LesComponentsWeb.Layouts do
   # and other static content.
   embed_templates "layouts/*"
   import LesComponentsWeb.Components.Breadcrumb
+  import LesComponentsWeb.Components.Dropdown
   alias LesComponentsWeb.Components.Sheet
 
   @doc """
@@ -367,33 +368,81 @@ defmodule LesComponentsWeb.Layouts do
   """
   def theme_toggle(assigns) do
     ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 transition-[left]" />
+    <.dropdown
+      id="theme-toggle"
+      class="[--dropdown-bg:theme(colors.base-100)]"
+      content_class="bg-[var(--dropdown-bg)] border border-base-300 shadow-xl rounded-2xl"
+      content_style="position-area: bottom center; inset-area: bottom center; margin-top: 0.75rem; width: max-content;"
+    >
+      <:trigger>
+        <button
+          type="button"
+          class="btn btn-sm btn-ghost p-2"
+          aria-label="Change theme"
+        >
+          <.theme_toggle_summary />
+        </button>
+      </:trigger>
 
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
-      >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
-      >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-      >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-    </div>
+      <div class="w-56 space-y-1">
+        <.theme_toggle_option theme="system" icon="hero-computer-desktop-micro" label="System" />
+        <.theme_toggle_option theme="light" icon="hero-sun-micro" label="Light" />
+        <.theme_toggle_option theme="dark" icon="hero-moon-micro" label="Dark" />
+      </div>
+    </.dropdown>
     """
   end
+
+  defp theme_toggle_summary(assigns) do
+    ~H"""
+    <span class="relative block size-5">
+      <.icon
+        name="hero-computer-desktop-micro"
+        class="size-5 text-base-content [[data-theme]_&]:hidden"
+      />
+      <.icon
+        name="hero-sun-micro"
+        class="hidden size-5 text-base-content [[data-theme=light]_&]:block"
+      />
+      <.icon
+        name="hero-moon-micro"
+        class="hidden size-5 text-base-content [[data-theme=dark]_&]:block"
+      />
+      <span class="sr-only [[data-theme]_&]:hidden">System theme</span>
+      <span class="sr-only hidden [[data-theme=light]_&]:inline">Light theme</span>
+      <span class="sr-only hidden [[data-theme=dark]_&]:inline">Dark theme</span>
+    </span>
+    """
+  end
+
+  attr :theme, :string, required: true
+  attr :icon, :string, required: true
+  attr :label, :string, required: true
+
+  defp theme_toggle_option(assigns) do
+    ~H"""
+    <button
+      type="button"
+      role="menuitem"
+      class="flex w-full items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-base-content/80 transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
+      phx-click={JS.dispatch("phx:set-theme")}
+      data-phx-theme={@theme}
+    >
+      <span class="flex size-5 items-center justify-center">
+        <.icon name={@icon} class="size-5" />
+      </span>
+      <span class="flex-1 text-left">{@label}</span>
+      <span class={[
+        "ml-auto hidden items-center text-primary",
+        theme_selected_class(@theme)
+      ]}>
+        <.icon name="hero-check" class="size-4" />
+      </span>
+    </button>
+    """
+  end
+
+  defp theme_selected_class("system"), do: ["inline-flex", "[[data-theme]_&]:hidden"]
+  defp theme_selected_class("light"), do: ["[[data-theme=light]_&]:inline-flex"]
+  defp theme_selected_class("dark"), do: ["[[data-theme=dark]_&]:inline-flex"]
 end

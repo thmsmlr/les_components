@@ -44,6 +44,8 @@ defmodule LesComponentsWeb.Components.Dropdown do
   attr :id, :string, default: "", doc: "Optional ID for the hook container"
   attr :label, :string, default: nil
   attr :class, :string, default: ""
+  attr :content_class, :string, default: ""
+  attr :content_style, :string, default: nil
   attr :rest, :global
 
   slot :trigger
@@ -57,7 +59,12 @@ defmodule LesComponentsWeb.Components.Dropdown do
     assigns = assign(assigns, :container_id, container_id)
 
     ~H"""
-    <div id={@container_id} phx-hook=".DropdownHook" class={["relative inline-block", @class]} {@rest}>
+    <div
+      id={@container_id}
+      phx-hook=".DropdownHook"
+      class={["relative inline-block", @class]}
+      {@rest}
+    >
       <div data-trigger>
         <button
           :if={@label && @trigger == []}
@@ -97,10 +104,14 @@ defmodule LesComponentsWeb.Components.Dropdown do
             "[@starting-style]:[&:is([open],:popover-open)]:opacity-0",
             "[@starting-style]:[&:is([open],:popover-open)]:scale-95",
             # Ensure proper layering
-            "z-50"
+            "z-50",
+            @content_class
           ]
         }
-        style="position-area: bottom center; inset-area: bottom center; margin-top: 0.5rem; width: max-content;"
+        style={
+          @content_style ||
+            "position-area: bottom center; inset-area: bottom center; margin-top: 0.5rem; width: max-content;"
+        }
         data-dropdown-menu
         phx-hook=".DropdownMenu"
       >
@@ -140,6 +151,15 @@ defmodule LesComponentsWeb.Components.Dropdown do
             trigger.setAttribute('aria-haspopup', 'menu')
             trigger.setAttribute('aria-expanded', 'false')
             console.log(`DropdownHook: Connected trigger to dropdown "${content.id}"`)
+          }
+
+          if (!content.dataset.dropdownToggleBound) {
+            content.dataset.dropdownToggleBound = 'true'
+            content.addEventListener('toggle', (event) => {
+              if (!trigger) return
+              const isOpen = event.newState === 'open'
+              trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false')
+            })
           }
         },
 
