@@ -171,24 +171,46 @@ defmodule LesComponentsWeb.Layouts do
 
     ~H"""
     <div class="min-h-screen bg-base-100">
-      <header class="sticky top-0 z-30 border-b border-base-300 bg-base-100 px-4 py-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <a href={~p"/"} class="flex items-center gap-2">
-              <img src={~p"/images/logo.svg"} width="32" height="32" alt="LesComponents" />
-              <span class="text-sm font-semibold">LesComponents</span>
-            </a>
+      <header class="sticky top-0 z-30 border-b border-base-300 bg-white">
+        <div class="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <a href={~p"/"} class="flex items-center gap-2">
+                <img src={~p"/images/logo.svg"} width="32" height="32" alt="LesComponents" />
+                <span class="text-sm font-semibold">LesComponents</span>
+              </a>
 
-            <div class="ml-2 hidden flex-col lg:flex">
-              <span class="text-xs uppercase tracking-wide text-base-content/60">
-                {@current_section_label}
-              </span>
-              <span class="text-sm font-medium text-base-content">{@current_label}</span>
+              <div class="ml-2 hidden flex-col lg:flex">
+                <span class="text-xs uppercase tracking-wide text-base-content/60">
+                  {@current_section_label}
+                </span>
+                <span class="text-sm font-medium text-base-content">{@current_label}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <.theme_toggle />
             </div>
           </div>
+        </div>
 
-          <div class="flex items-center gap-3">
-            <.theme_toggle />
+        <div class="border-t border-base-300 bg-white">
+          <div class="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-2 px-4 py-2 text-sm sm:px-6 lg:px-8">
+            <.button
+              variant="ghost"
+              size="sm"
+              square
+              icon="hero-bars-3"
+              class="lg:hidden shrink-0"
+              phx-click={Sheet.open_sheet(@sheet_id, :left)}
+              aria-label="Open documentation navigation"
+            />
+
+            <.breadcrumb variant="minimal" class="flex-none !w-auto">
+              <.breadcrumb_item>{@current_section_label}</.breadcrumb_item>
+              <.breadcrumb_separator type="chevron" />
+              <.breadcrumb_item>{@current_label}</.breadcrumb_item>
+            </.breadcrumb>
           </div>
         </div>
       </header>
@@ -256,31 +278,9 @@ defmodule LesComponentsWeb.Layouts do
 
         <main class="flex-1">
           <div class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-10 lg:py-12">
-            <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-              <div class="flex items-center gap-2 text-sm">
-                <.button
-                  variant="ghost"
-                  size="sm"
-                  square
-                  icon="hero-bars-3"
-                  class="lg:hidden shrink-0"
-                  phx-click={Sheet.open_sheet(@sheet_id, :left)}
-                  aria-label="Open documentation navigation"
-                />
-
-                <.breadcrumb variant="minimal" class="flex-none !w-auto">
-                  <.breadcrumb_item>{@current_section_label}</.breadcrumb_item>
-                  <.breadcrumb_separator type="chevron" />
-                  <.breadcrumb_item>{@current_label}</.breadcrumb_item>
-                </.breadcrumb>
-              </div>
-
-              <div class="hidden lg:block">
-                <.theme_toggle />
-              </div>
+            <div class="mt-8">
+              {render_slot(@inner_block)}
             </div>
-
-            {render_slot(@inner_block)}
           </div>
         </main>
       </div>

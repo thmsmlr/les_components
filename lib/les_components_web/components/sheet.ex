@@ -133,10 +133,13 @@ defmodule LesComponentsWeb.Components.Sheet do
     hidden_class = panel_hidden_class(placement)
 
     %JS{}
-    |> JS.show(to: panel, display: "flex")
     |> JS.remove_class("hidden", to: panel)
+    |> JS.show(
+      to: panel,
+      display: "flex",
+      transition: {"transition-transform ease-out duration-500", hidden_class, ""}
+    )
     |> JS.remove_class("pointer-events-none", to: panel)
-    |> JS.remove_class(hidden_class, to: panel)
     |> JS.remove_class("pointer-events-none", to: backdrop)
     |> JS.remove_class("opacity-0", to: backdrop)
     |> JS.add_class("opacity-100", to: backdrop)
@@ -165,9 +168,11 @@ defmodule LesComponentsWeb.Components.Sheet do
     hidden_class = panel_hidden_class(placement)
 
     %JS{}
-    |> JS.add_class(hidden_class, to: panel)
     |> JS.add_class("pointer-events-none", to: panel)
-    |> JS.hide(to: panel, transition: {"transition ease-in duration-200", "", "hidden"})
+    |> JS.hide(
+      to: panel,
+      transition: {"transition-transform ease-in duration-200", "", hidden_class}
+    )
     |> JS.add_class("pointer-events-none", to: backdrop)
     |> JS.remove_class("opacity-100", to: backdrop)
     |> JS.add_class("opacity-0", to: backdrop)
