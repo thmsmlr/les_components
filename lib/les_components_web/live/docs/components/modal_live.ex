@@ -5,10 +5,15 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
 
   @basic_example compile_component(
                    """
-                   <div class="space-y-4">
-                     <.button phx-click="open_basic_modal">Invite teammates</.button>
+                     <div class="space-y-4">
+                       <.button phx-click="open_basic_modal">Invite teammates</.button>
 
-                     <.modal id="basic-modal" show={@show_basic_modal} on_dismiss="close_basic_modal">
+                       <.modal
+                         :if={@show_basic_modal}
+                         id="basic-modal"
+                         show_on_mount={true}
+                         on_dismiss="close_basic_modal"
+                       >
                        <:title>Invite teammates</:title>
                        <:subtitle>Send an invite to collaborate with your project.</:subtitle>
 
@@ -57,7 +62,7 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
                          Hide modal
                        </.button>
 
-                       <.modal id="mounted-modal" show={false}>
+                       <.modal id="mounted-modal" show_on_mount={false}>
                          <:title>Always mounted modal</:title>
                          <:subtitle>The markup stays rendered; use `Modal.show/2` anywhere.</:subtitle>
 
@@ -90,7 +95,7 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
                                <%= if @show_lock_modal do %>
                                  <.modal
                                    id="lock-modal"
-                                   show={true}
+                                   show_on_mount={true}
                                    backdrop_close={false}
                                    on_dismiss="close_lock_modal"
                                    transition={%{

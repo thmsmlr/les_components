@@ -130,10 +130,8 @@ defmodule LesComponentsWeb.Components.Preview do
     assigns = assign(assigns, :computed_id, id)
 
     # Only forward the explicit props map to the compiled example.
-    component_assigns = Map.get(assigns, :props, %{})
-
-    rendered_component = assigns.example.mod.render(component_assigns)
-    assigns = assign(assigns, :rendered_component, rendered_component)
+    component_assigns = Map.get(assigns, :props, %{}) |> Map.new()
+    assigns = assign(assigns, :component_assigns, component_assigns)
 
     ~H"""
     <.tabs id={@computed_id <> "-tabs"} default_tab="preview">
@@ -144,7 +142,7 @@ defmodule LesComponentsWeb.Components.Preview do
 
       <.tab_content tab="preview" tabs_id={@computed_id <> "-tabs"}>
         <div class="border border-gray-300 rounded-md p-4 min-h-48 bg-white">
-          {@rendered_component}
+          <.render_compiled_example module={@example.mod} props={@component_assigns} />
         </div>
       </.tab_content>
 
@@ -167,5 +165,26 @@ defmodule LesComponentsWeb.Components.Preview do
   defp generate_id_from_source(source) do
     hash = :crypto.hash(:md5, source) |> Base.encode16(case: :lower) |> String.slice(0, 8)
     "preview-#{hash}"
+  end
+
+  attr :module, :any, required: true
+  attr :props, :map, default: %{}
+  attr :function, :atom, default: :render
+
+  defp render_compiled_example(assigns) do
+    module = assigns.module
+    props = Map.new(assigns.props)
+    function = assigns.function
+
+    changed_map =
+      if changed?(assigns, :props) do
+        Enum.reduce(props, %{}, fn {key, _}, acc -> Map.put(acc, key, true) end)
+      else
+        %{}
+      end
+
+    props = Map.put(props, :__changed__, changed_map)
+
+    apply(module, function, [props])
   end
 end

@@ -22,12 +22,12 @@ defmodule LesComponentsWeb.Components.Modal do
   - Close on backdrop click (optional)
   - Close on escape key (handled via phx-window-keydown)
   - Slot-based API for flexible content organization
-  - Renders hidden by default; set `show={true}` or call `Modal.show/2` to reveal after mount
+  - Renders hidden by default; set `show_on_mount={true}` or call `Modal.show/2` to reveal after mount
 
   ## Examples
 
       # Basic modal with slots
-      <.modal :if={@show_modal} id="basic-modal" show={true}>
+      <.modal :if={@show_modal} id="basic-modal" show_on_mount={true}>
         <:header>
           <h2 class="text-lg font-semibold">Are you sure?</h2>
           <p class="text-sm text-gray-500">This action cannot be undone.</p>
@@ -42,7 +42,7 @@ defmodule LesComponentsWeb.Components.Modal do
       </.modal>
 
       # Modal with close button
-      <.modal :if={@show_modal} id="settings-modal" size="lg" show={true}>
+      <.modal :if={@show_modal} id="settings-modal" size="lg" show_on_mount={true}>
         <:close phx-click="hide_modal" />
         <:header>
           <h2 class="text-lg font-semibold">Settings</h2>
@@ -54,7 +54,7 @@ defmodule LesComponentsWeb.Components.Modal do
       </.modal>
 
       # Simple modal with just body content
-      <.modal :if={@modal_open} id="simple-modal" backdrop_close={false} show={true}>
+      <.modal :if={@modal_open} id="simple-modal" backdrop_close={false} show_on_mount={true}>
         <:body>
           <p>Simple modal content without header or footer.</p>
         </:body>
@@ -66,7 +66,10 @@ defmodule LesComponentsWeb.Components.Modal do
   """
   attr :id, :string, required: true, doc: "Unique identifier for the modal"
   attr :size, :string, default: "sm", values: ~w(sm md lg xl)
-  attr :show, :boolean, default: false, doc: "Whether the modal renders visible on mount"
+
+  attr :show_on_mount, :boolean,
+    default: false,
+    doc: "Whether the modal renders visible immediately when it first mounts"
 
   attr :backdrop_close, :boolean, default: true, doc: "Whether clicking backdrop closes the modal"
 
@@ -179,13 +182,13 @@ defmodule LesComponentsWeb.Components.Modal do
           "transition-all [transition-behavior:allow-discrete] duration-300",
           "[&:is([data-show],:target)]:opacity-100",
           "[@starting-style]:[&:is([data-show],:target)]:opacity-0",
-          if(@show, do: nil, else: ["hidden", "pointer-events-none"]),
+          if(@show_on_mount, do: nil, else: ["hidden", "pointer-events-none"]),
           @backdrop_class
         ]
       }
       phx-click={@dismiss_click}
       phx-value-modal-id={@id}
-      data-show={if(@show, do: "true", else: nil)}
+      data-show={if(@show_on_mount, do: "true", else: nil)}
       {@rest}
     >
       <div
@@ -209,12 +212,12 @@ defmodule LesComponentsWeb.Components.Modal do
             "shadow-2xl ring-1 ring-gray-950/5",
             # Dark mode support
             "dark:bg-gray-950 dark:shadow-gray-900/20 dark:ring-white/10 dark:border-gray-800",
-            if(@show, do: nil, else: "pointer-events-none"),
+            if(@show_on_mount, do: nil, else: "pointer-events-none"),
             @class
           ]
         }
         phx-click="modal_content_click"
-        data-show={if(@show, do: "true", else: nil)}
+        data-show={if(@show_on_mount, do: "true", else: nil)}
         role="dialog"
         aria-modal="true"
         aria-labelledby={@title_id}
