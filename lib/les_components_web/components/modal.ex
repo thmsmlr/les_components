@@ -69,6 +69,15 @@ defmodule LesComponentsWeb.Components.Modal do
   attr :show, :boolean, default: false, doc: "Whether the modal renders visible on mount"
 
   attr :backdrop_close, :boolean, default: true, doc: "Whether clicking backdrop closes the modal"
+
+  attr :on_dismiss, :any,
+    default: nil,
+    doc: "JS commands or event name to run when the modal is dismissed via backdrop or Escape"
+
+  attr :on_dismiss_payload, :map,
+    default: %{},
+    doc: "Extra values merged into the event payload when `on_dismiss` is an event name"
+
   attr :class, :string, default: "", doc: "Additional CSS classes for modal content"
   attr :backdrop_class, :string, default: "", doc: "Additional CSS classes for backdrop"
 
@@ -119,6 +128,8 @@ defmodule LesComponentsWeb.Components.Modal do
       |> Enum.filter(& &1)
       |> Enum.join(" ")
 
+    dismiss_click = build_dismiss_click(assigns)
+
     assigns =
       assigns
       |> assign(:title_present?, title_present?)
@@ -130,6 +141,7 @@ defmodule LesComponentsWeb.Components.Modal do
       |> assign(:subtitle_id, subtitle_id)
       |> assign(:body_id, body_id)
       |> assign(:describedby, if(describedby == "", do: nil, else: describedby))
+      |> assign(:dismiss_click, dismiss_click)
 
     ~H"""
     <div
@@ -149,7 +161,7 @@ defmodule LesComponentsWeb.Components.Modal do
           @backdrop_class
         ]
       }
-      phx-click={@backdrop_close && "modal_backdrop_click"}
+      phx-click={@dismiss_click}
       phx-value-modal-id={@id}
       data-show={if(@show, do: "true", else: nil)}
       {@rest}
@@ -281,6 +293,28 @@ defmodule LesComponentsWeb.Components.Modal do
     case Map.get(assigns, name, []) do
       [_ | _] -> true
       _ -> false
+    end
+  end
+
+  defp build_dismiss_click(%{backdrop_close: false}), do: nil
+
+  defp build_dismiss_click(assigns) do
+    base = hide(assigns.id)
+
+    case assigns.on_dismiss do
+      %JS{} = js ->
+        JS.concat(base, js)
+
+      event when is_binary(event) ->
+        payload =
+          assigns.on_dismiss_payload
+          |> Enum.into(%{}, fn {key, value} -> {to_string(key), value} end)
+          |> Map.put_new("modal_id", assigns.id)
+
+        JS.push(base, event, value: payload)
+
+      _ ->
+        base
     end
   end
 

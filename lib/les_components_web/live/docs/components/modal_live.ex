@@ -184,6 +184,10 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
      |> put_flash(:info, "Important action confirmed")}
   end
 
+  def handle_event("modal_content_click", _params, socket) do
+    {:noreply, socket}
+  end
+
   def render(assigns) do
     ~H"""
     <Layouts.documentation flash={@flash} current_page="modal">
