@@ -8,36 +8,34 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
                    <div class="space-y-4">
                      <.button phx-click="open_basic_modal">Invite teammates</.button>
 
-                     <%= if @show_basic_modal do %>
-                       <.modal id="basic-modal" on_dismiss="close_basic_modal">
-                         <:title>Invite teammates</:title>
-                         <:subtitle>Send an invite to collaborate with your project.</:subtitle>
+                     <.modal id="basic-modal" show={@show_basic_modal} on_dismiss="close_basic_modal">
+                       <:title>Invite teammates</:title>
+                       <:subtitle>Send an invite to collaborate with your project.</:subtitle>
 
-                         <div class="space-y-3">
-                           <.input name="invite_email" type="email" label="Email" placeholder="name@example.com" />
-                           <.input name="role" type="text" label="Role" placeholder="Product designer" />
-                         </div>
+                       <div class="space-y-3">
+                         <.input name="invite_email" type="email" label="Email" placeholder="name@example.com" />
+                         <.input name="role" type="text" label="Role" placeholder="Product designer" />
+                       </div>
 
-                         <:footer>
-                           <.button variant="ghost"
-                             phx-click={
-                               LesComponentsWeb.Components.Modal.hide("basic-modal")
-                               |> Phoenix.LiveView.JS.push("close_basic_modal")
-                             }
-                           >
-                             Cancel
-                           </.button>
-                           <.button
-                             phx-click={
-                               LesComponentsWeb.Components.Modal.hide("basic-modal")
-                               |> Phoenix.LiveView.JS.push("send_invite")
-                             }
-                           >
-                             Send invite
-                           </.button>
-                         </:footer>
-                       </.modal>
-                     <% end %>
+                       <:footer>
+                         <.button variant="ghost"
+                           phx-click={
+                             LesComponentsWeb.Components.Modal.hide("basic-modal")
+                             |> Phoenix.LiveView.JS.push("close_basic_modal")
+                           }
+                         >
+                           Cancel
+                         </.button>
+                         <.button
+                           phx-click={
+                             LesComponentsWeb.Components.Modal.hide("basic-modal")
+                             |> Phoenix.LiveView.JS.push("send_invite")
+                           }
+                         >
+                           Send invite
+                         </.button>
+                       </:footer>
+                     </.modal>
                    </div>
                    """,
                    imports: [
@@ -92,6 +90,7 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
                                <%= if @show_lock_modal do %>
                                  <.modal
                                    id="lock-modal"
+                                   show={true}
                                    dismissible?={false}
                                    on_dismiss="close_lock_modal"
                                    transition={%{
@@ -104,14 +103,14 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
                                        panel: %{classes: "ease-in duration-150", from: "opacity-100 translate-y-0", to: "opacity-0 translate-y-4"}
                                      }
                                    }}
-                                >
-                                  <:title>Confirm destructive action</:title>
-                                  <:subtitle>This modal requires an explicit confirmation before it can close.</:subtitle>
+                                 >
+                                   <:title>Confirm destructive action</:title>
+                                   <:subtitle>This modal requires an explicit confirmation before it can close.</:subtitle>
 
-                                  <p>
-                                    Enter <strong>DELETE</strong> to confirm you understand this action removes all project data permanently.
-                                  </p>
-                                  <.input name="confirmation" label="Type DELETE" />
+                                   <p>
+                                     Enter <strong>DELETE</strong> to confirm you understand this action removes all project data permanently.
+                                   </p>
+                                   <.input name="confirmation" label="Type DELETE" />
 
                                    <:footer>
                                      <.button variant="ghost"

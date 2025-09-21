@@ -22,11 +22,12 @@ defmodule LesComponentsWeb.Components.Modal do
   - Close on backdrop click (optional)
   - Close on escape key (handled via phx-window-keydown)
   - Slot-based API for flexible content organization
+  - Renders hidden by default; set `show={true}` or call `Modal.show/2` to reveal after mount
 
   ## Examples
 
       # Basic modal with slots
-      <.modal :if={@show_modal} id="basic-modal">
+      <.modal :if={@show_modal} id="basic-modal" show={true}>
         <:header>
           <h2 class="text-lg font-semibold">Are you sure?</h2>
           <p class="text-sm text-gray-500">This action cannot be undone.</p>
@@ -41,7 +42,7 @@ defmodule LesComponentsWeb.Components.Modal do
       </.modal>
 
       # Modal with close button
-      <.modal :if={@show_modal} id="settings-modal" size="lg">
+      <.modal :if={@show_modal} id="settings-modal" size="lg" show={true}>
         <:close phx-click="hide_modal" />
         <:header>
           <h2 class="text-lg font-semibold">Settings</h2>
@@ -53,7 +54,7 @@ defmodule LesComponentsWeb.Components.Modal do
       </.modal>
 
       # Simple modal with just body content
-      <.modal :if={@modal_open} id="simple-modal" backdrop_close={false}>
+      <.modal :if={@modal_open} id="simple-modal" backdrop_close={false} show={true}>
         <:body>
           <p>Simple modal content without header or footer.</p>
         </:body>
@@ -65,6 +66,7 @@ defmodule LesComponentsWeb.Components.Modal do
   """
   attr :id, :string, required: true, doc: "Unique identifier for the modal"
   attr :size, :string, default: "sm", values: ~w(sm md lg xl)
+  attr :show, :boolean, default: false, doc: "Whether the modal renders visible on mount"
 
   attr :backdrop_close, :boolean, default: true, doc: "Whether clicking backdrop closes the modal"
   attr :class, :string, default: "", doc: "Additional CSS classes for modal content"
@@ -143,12 +145,13 @@ defmodule LesComponentsWeb.Components.Modal do
           "transition-all [transition-behavior:allow-discrete] duration-300",
           "[&:is([data-show],:target)]:opacity-100",
           "[@starting-style]:[&:is([data-show],:target)]:opacity-0",
+          if(@show, do: nil, else: ["hidden", "pointer-events-none"]),
           @backdrop_class
         ]
       }
       phx-click={@backdrop_close && "modal_backdrop_click"}
       phx-value-modal-id={@id}
-      data-show="true"
+      data-show={if(@show, do: "true", else: nil)}
       {@rest}
     >
       <div
@@ -157,8 +160,6 @@ defmodule LesComponentsWeb.Components.Modal do
             "modal-content",
             # Modal content container
             "relative bg-white rounded-lg shadow-xl border",
-            # Prevent backdrop clicks from propagating to modal content
-            "pointer-events-auto",
             # Size variants
             modal_size_classes(@size),
             # Modern animation classes using @starting-style
@@ -174,11 +175,12 @@ defmodule LesComponentsWeb.Components.Modal do
             "shadow-2xl ring-1 ring-gray-950/5",
             # Dark mode support
             "dark:bg-gray-950 dark:shadow-gray-900/20 dark:ring-white/10 dark:border-gray-800",
+            if(@show, do: nil, else: "pointer-events-none"),
             @class
           ]
         }
         phx-click="modal_content_click"
-        data-show="true"
+        data-show={if(@show, do: "true", else: nil)}
         role="dialog"
         aria-modal="true"
         aria-labelledby={@title_id}
@@ -435,10 +437,11 @@ defmodule LesComponentsWeb.Components.Modal do
     content = modal_content_selector(id)
 
     js
-    |> JS.set_attribute({"data-show", "false"}, to: content)
-    |> JS.set_attribute({"data-show", "false"}, to: modal)
+    |> JS.remove_attribute("data-show", to: content)
+    |> JS.remove_attribute("data-show", to: modal)
     |> JS.add_class("opacity-0", to: content)
     |> JS.add_class("opacity-0", to: modal)
+    |> JS.add_class("pointer-events-none", to: content)
     |> JS.add_class("pointer-events-none", to: modal)
     |> JS.hide(to: modal, transition: {"transition ease-in duration-200", "", "hidden"})
   end
