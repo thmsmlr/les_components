@@ -66,7 +66,7 @@ defmodule LesComponentsWeb.Components.Preview do
         def __phoenix_component_verify__(_module), do: :ok
 
         def render(assigns) do
-#{render_imports}          ~H\"\"\"
+      #{render_imports}          ~H\"\"\"
       #{indented_source}
           \"\"\"
         end

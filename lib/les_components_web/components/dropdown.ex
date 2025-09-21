@@ -26,7 +26,9 @@ defmodule LesComponentsWeb.Components.Dropdown do
       # With trigger slot (custom button)
       <.dropdown>
         <:trigger>
-          <button class="btn">Menu</button>
+          <button class="inline-flex items-center rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+            Menu
+          </button>
         </:trigger>
         <.dropdown_item href="/profile">Profile</.dropdown_item>
         <.dropdown_item phx-click="settings">Settings</.dropdown_item>
@@ -95,7 +97,7 @@ defmodule LesComponentsWeb.Components.Dropdown do
         id={@container_id <> "-menu"}
         class={
           [
-            "rounded-xl bg-white shadow-xl ring-1 ring-black/5 p-1 focus:outline-none",
+            "rounded-xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5 p-1 focus:outline-none dark:border-slate-800 dark:bg-slate-900",
             # Simple animation classes that should work
             "opacity-0 scale-95",
             "transition-all [transition-behavior:allow-discrete] duration-200",

@@ -38,31 +38,41 @@ defmodule LesComponentsWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex flex-column px-1 space-x-4 items-center">
-          <li>
-            <a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a>
-          </li>
-          <li>
-            <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
-          </li>
-          <li>
-            <.theme_toggle />
-          </li>
-          <li>
-            <a href="https://hexdocs.pm/phoenix/overview.html" class="btn btn-primary">
-              Get Started <span aria-hidden="true">&rarr;</span>
-            </a>
-          </li>
-        </ul>
-      </div>
+    <header class="flex items-center justify-between gap-4 border-b border-subtle bg-surface px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="flex w-fit items-center gap-2">
+        <img src={~p"/images/logo.svg"} width="36" alt="Phoenix" />
+        <span class="text-sm font-semibold text-muted">v{Application.spec(:phoenix, :vsn)}</span>
+      </a>
+
+      <ul class="flex items-center gap-3">
+        <li>
+          <a
+            href="https://phoenixframework.org/"
+            class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-slate-100 hover:text-strong dark:hover:bg-slate-800"
+          >
+            Website
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://github.com/phoenixframework/phoenix"
+            class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-slate-100 hover:text-strong dark:hover:bg-slate-800"
+          >
+            GitHub
+          </a>
+        </li>
+        <li class="flex items-center">
+          <.theme_toggle />
+        </li>
+        <li>
+          <a
+            href="https://hexdocs.pm/phoenix/overview.html"
+            class="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-500 dark:text-slate-950 dark:hover:bg-blue-400"
+          >
+            Get Started <span aria-hidden="true">&rarr;</span>
+          </a>
+        </li>
+      </ul>
     </header>
 
     <main class="px-4 py-20 sm:px-6 lg:px-8">
@@ -171,8 +181,8 @@ defmodule LesComponentsWeb.Layouts do
       )
 
     ~H"""
-    <div class="min-h-screen bg-base-100">
-      <header class="sticky top-0 z-30 border-b border-base-300 bg-white">
+    <div class="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <header class="sticky top-0 z-30 border-b border-subtle bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
         <div class="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
@@ -182,10 +192,10 @@ defmodule LesComponentsWeb.Layouts do
               </a>
 
               <div class="ml-2 hidden flex-col lg:flex">
-                <span class="text-xs uppercase tracking-wide text-base-content/60">
+                <span class="text-xs uppercase tracking-wide text-subtle">
                   {@current_section_label}
                 </span>
-                <span class="text-sm font-medium text-base-content">{@current_label}</span>
+                <span class="text-sm font-medium text-strong">{@current_label}</span>
               </div>
             </div>
 
@@ -195,7 +205,7 @@ defmodule LesComponentsWeb.Layouts do
           </div>
         </div>
 
-        <div class="border-t border-base-300 bg-white">
+        <div class="border-t border-subtle bg-surface">
           <div class="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-2 px-4 py-2 text-sm sm:px-6 lg:px-8">
             <.button
               variant="ghost"
@@ -219,14 +229,14 @@ defmodule LesComponentsWeb.Layouts do
       <Sheet.sheet
         id={@sheet_id}
         placement="left"
-        panel_class="w-full max-w-xs border-r border-base-300"
+        panel_class="w-full max-w-xs border-r border-subtle bg-surface"
         content_class="px-4 py-4"
       >
         <:header>
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-xs uppercase tracking-wide text-base-content/60">Documentation</p>
-              <p class="text-sm font-semibold text-base-content">{@current_section_label}</p>
+              <p class="text-xs uppercase tracking-wide text-subtle">Documentation</p>
+              <p class="text-sm font-semibold text-strong">{@current_section_label}</p>
             </div>
             <.button
               variant="ghost"
@@ -241,7 +251,7 @@ defmodule LesComponentsWeb.Layouts do
 
         <nav class="mt-6 space-y-6">
           <div :for={section <- @doc_sections}>
-            <p class="text-xs uppercase tracking-wide text-base-content/50">{section.label}</p>
+            <p class="text-xs uppercase tracking-wide text-subtle">{section.label}</p>
             <ul class="mt-3 space-y-1">
               <.doc_nav_item
                 :for={page <- section.pages}
@@ -258,10 +268,10 @@ defmodule LesComponentsWeb.Layouts do
       </Sheet.sheet>
 
       <div class="lg:flex">
-        <aside class="hidden lg:block lg:w-72 lg:border-r lg:border-base-300 lg:bg-base-200/60 lg:px-4 lg:py-8">
+        <aside class="hidden lg:block lg:w-72 lg:border-r lg:border-subtle lg:bg-slate-100/70 lg:px-4 lg:py-8 dark:lg:bg-slate-900/50">
           <nav class="space-y-6">
             <div :for={section <- @doc_sections}>
-              <p class="text-xs uppercase tracking-wide text-base-content/50">{section.label}</p>
+              <p class="text-xs uppercase tracking-wide text-subtle">{section.label}</p>
               <ul class="mt-3 space-y-1">
                 <.doc_nav_item
                   :for={page <- section.pages}
@@ -307,8 +317,9 @@ defmodule LesComponentsWeb.Layouts do
           "block px-3 py-2 rounded-md text-sm transition-colors",
           @class,
           if(@current_page == @page,
-            do: "bg-primary text-primary-content font-medium",
-            else: "text-base-content/80 hover:bg-base-300 hover:text-base-content"
+            do: "bg-blue-600 text-white font-medium shadow-sm dark:bg-blue-500 dark:text-slate-950",
+            else:
+              "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           )
         ]}
       >
@@ -370,14 +381,14 @@ defmodule LesComponentsWeb.Layouts do
     ~H"""
     <.dropdown
       id="theme-toggle"
-      class="[--dropdown-bg:theme(colors.base-100)]"
-      content_class="bg-[var(--dropdown-bg)] border border-base-300 shadow-xl rounded-2xl"
+      class="items-center"
+      content_class="bg-surface border-subtle rounded-2xl shadow-lg"
       content_style="position-area: bottom center; inset-area: bottom center; margin-top: 0.75rem; width: max-content;"
     >
       <:trigger>
         <button
           type="button"
-          class="btn btn-ghost btn-sm btn-square leading-none"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           aria-label="Change theme"
         >
           <.theme_toggle_summary />
@@ -398,15 +409,15 @@ defmodule LesComponentsWeb.Layouts do
     <span class="relative inline-flex size-5 items-center justify-center">
       <.icon
         name="hero-computer-desktop-micro"
-        class="size-5 text-base-content [[data-theme]_&]:hidden"
+        class="size-5 text-slate-600 [[data-theme]_&]:hidden dark:text-slate-300"
       />
       <.icon
         name="hero-sun-micro"
-        class="hidden size-5 text-base-content [[data-theme=light]_&]:block"
+        class="hidden size-5 text-amber-500 [[data-theme=light]_&]:block"
       />
       <.icon
         name="hero-moon-micro"
-        class="hidden size-5 text-base-content [[data-theme=dark]_&]:block"
+        class="hidden size-5 text-indigo-300 [[data-theme=dark]_&]:block"
       />
       <span class="sr-only [[data-theme]_&]:hidden">System theme</span>
       <span class="sr-only hidden [[data-theme=light]_&]:inline">Light theme</span>
@@ -424,7 +435,7 @@ defmodule LesComponentsWeb.Layouts do
     <button
       type="button"
       role="menuitem"
-      class="flex w-full items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-base-content/80 transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
+      class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:text-slate-200 dark:hover:bg-slate-800"
       phx-click={JS.dispatch("phx:set-theme")}
       data-phx-theme={@theme}
     >
@@ -433,7 +444,7 @@ defmodule LesComponentsWeb.Layouts do
       </span>
       <span class="flex-1 text-left">{@label}</span>
       <span class={[
-        "ml-auto hidden items-center text-primary",
+        "ml-auto hidden items-center text-blue-600 dark:text-blue-400",
         theme_selected_class(@theme)
       ]}>
         <.icon name="hero-check" class="size-4" />

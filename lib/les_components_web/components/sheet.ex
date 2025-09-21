@@ -67,7 +67,7 @@ defmodule LesComponentsWeb.Components.Sheet do
         :if={@backdrop}
         id={@backdrop_id}
         class={[
-          "fixed inset-0 z-40 bg-base-content/50 transition-opacity duration-200 ease-out opacity-0 pointer-events-none",
+          "fixed inset-0 z-40 bg-slate-900/45 transition-opacity duration-200 ease-out opacity-0 pointer-events-none dark:bg-slate-950/60",
           @backdrop_class
         ]}
         aria-hidden="true"
@@ -79,7 +79,7 @@ defmodule LesComponentsWeb.Components.Sheet do
         role="dialog"
         aria-modal="true"
         class={[
-          "fixed z-50 flex h-full flex-col bg-white shadow-2xl transition-transform duration-500 ease-out will-change-transform focus:outline-none hidden pointer-events-none",
+          "fixed z-50 flex h-full flex-col bg-surface shadow-2xl transition-transform duration-500 ease-out will-change-transform focus:outline-none hidden pointer-events-none",
           @panel_position_class,
           @panel_size_class,
           @panel_hidden_class,
@@ -91,7 +91,7 @@ defmodule LesComponentsWeb.Components.Sheet do
         {@rest}
       >
         <div class="flex h-full flex-col">
-          <div :if={@header != []} class="border-b border-base-300 px-6 py-4">
+          <div :if={@header != []} class="border-b border-subtle px-6 py-4">
             {render_slot(@header)}
           </div>
 
@@ -102,7 +102,7 @@ defmodule LesComponentsWeb.Components.Sheet do
             {render_slot(@inner_block)}
           </div>
 
-          <div :if={@footer != []} class="border-t border-base-300 px-6 py-4">
+          <div :if={@footer != []} class="border-t border-subtle px-6 py-4">
             {render_slot(@footer)}
           </div>
         </div>

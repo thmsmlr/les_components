@@ -65,53 +65,53 @@ defmodule LesComponentsWeb.Docs.Components.ButtonLive do
                  )
 
   @loading_example compile_component(
-                    """
-                    <div class="flex items-center gap-4 flex-wrap">
-                      <%= if @clicked_save do %>
-                        <div class="w-full mb-4 p-3 bg-green-50 border border-green-200 rounded-md">
-                          <p class="text-sm text-green-800">
-                            Save button was clicked! The uncontrolled loading state (:auto) was shown during the event.
-                          </p>
-                        </div>
-                      <% end %>
+                     """
+                     <div class="flex items-center gap-4 flex-wrap">
+                       <%= if @clicked_save do %>
+                         <div class="w-full mb-4 p-3 bg-green-50 border border-green-200 rounded-md">
+                           <p class="text-sm text-green-800">
+                             Save button was clicked! The uncontrolled loading state (:auto) was shown during the event.
+                           </p>
+                         </div>
+                       <% end %>
 
-                      <!-- Default: no loading -->
-                      <.button>Default (no loading)</.button>
+                       <!-- Default: no loading -->
+                       <.button>Default (no loading)</.button>
 
-                      <!-- Uncontrolled (auto) - shows spinner during phx-click/submit -->
-                      <.button loading="auto" phx-click="save" variant="primary">
-                        Uncontrolled (auto)
-                      </.button>
+                       <!-- Uncontrolled (auto) - shows spinner during phx-click/submit -->
+                       <.button loading="auto" phx-click="save" variant="primary">
+                         Uncontrolled (auto)
+                       </.button>
 
-                      <!-- Controlled ON (true) - forced spinner/disabled -->
-                      <.button loading={true} variant="outline">
-                        <:spinner><.icon name="hero-arrow-path" class="size-4 animate-spin" /></:spinner>
-                        Controlled (true)
-                      </.button>
+                       <!-- Controlled ON (true) - forced spinner/disabled -->
+                       <.button loading={true} variant="outline">
+                         <:spinner><.icon name="hero-arrow-path" class="size-4 animate-spin" /></:spinner>
+                         Controlled (true)
+                       </.button>
 
-                      <!-- Controlled OFF (false) - explicitly not loading -->
-                      <.button loading={false} variant="outline">Controlled (false)</.button>
-                    </div>
-                    """,
-                    imports: [
-                      LesComponentsWeb.Components.Button,
-                      LesComponentsWeb.CoreComponents
-                    ]
-                  )
+                       <!-- Controlled OFF (false) - explicitly not loading -->
+                       <.button loading={false} variant="outline">Controlled (false)</.button>
+                     </div>
+                     """,
+                     imports: [
+                       LesComponentsWeb.Components.Button,
+                       LesComponentsWeb.CoreComponents
+                     ]
+                   )
 
   @disable_with_example compile_component(
                           """
-                          <.form for={%{}} as={:demo} phx-submit="save">
-                            <.button loading="auto" type="submit" disable_with="Saving…" variant="primary">
-                              <:spinner icon="hero-arrow-path" />
-                              Save with disable_with
-                            </.button>
-                          </.form>
-                        """,
-                        imports: [
-                          LesComponentsWeb.Components.Button
-                        ]
-                     )
+                            <.form for={%{}} as={:demo} phx-submit="save">
+                              <.button loading="auto" type="submit" disable_with="Saving…" variant="primary">
+                                <:spinner icon="hero-arrow-path" />
+                                Save with disable_with
+                              </.button>
+                            </.form>
+                          """,
+                          imports: [
+                            LesComponentsWeb.Components.Button
+                          ]
+                        )
 
   @links_example compile_component(
                    """
