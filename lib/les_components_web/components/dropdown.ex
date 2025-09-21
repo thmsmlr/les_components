@@ -62,7 +62,7 @@ defmodule LesComponentsWeb.Components.Dropdown do
     <div
       id={@container_id}
       phx-hook=".DropdownHook"
-      class={["relative inline-block", @class]}
+      class={["relative inline-flex items-center", @class]}
       {@rest}
     >
       <div data-trigger>

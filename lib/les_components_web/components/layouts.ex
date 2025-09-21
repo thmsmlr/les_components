@@ -377,7 +377,7 @@ defmodule LesComponentsWeb.Layouts do
       <:trigger>
         <button
           type="button"
-          class="btn btn-sm btn-ghost p-2"
+          class="btn btn-ghost btn-sm btn-square leading-none"
           aria-label="Change theme"
         >
           <.theme_toggle_summary />
@@ -395,7 +395,7 @@ defmodule LesComponentsWeb.Layouts do
 
   defp theme_toggle_summary(assigns) do
     ~H"""
-    <span class="relative block size-5">
+    <span class="relative inline-flex size-5 items-center justify-center">
       <.icon
         name="hero-computer-desktop-micro"
         class="size-5 text-base-content [[data-theme]_&]:hidden"
