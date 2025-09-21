@@ -79,6 +79,14 @@ defmodule LesComponentsWeb.Components.Modal do
     attr :phx_click, :any, doc: "Optional click event for the close button (maps to phx-click)"
   end
 
+  slot :title, doc: "Title slot rendered inside the header" do
+    attr :class, :string, doc: "Additional CSS classes for the title element"
+  end
+
+  slot :subtitle, doc: "Subtitle slot rendered beneath the title" do
+    attr :class, :string, doc: "Additional CSS classes for the subtitle element"
+  end
+
   slot :header, doc: "Header section for titles, descriptions, and header content" do
     attr :class, :string, doc: "Additional CSS classes for header"
   end
@@ -91,7 +99,36 @@ defmodule LesComponentsWeb.Components.Modal do
     attr :class, :string, doc: "Additional CSS classes for footer"
   end
 
+  slot :inner_block, doc: "Default slot rendered inside the modal body"
+
   def modal(assigns) do
+    title_present? = slot_present?(assigns, :title)
+    subtitle_present? = slot_present?(assigns, :subtitle)
+    header_present? = slot_present?(assigns, :header)
+    body_present? = slot_present?(assigns, :body)
+    inner_present? = slot_present?(assigns, :inner_block)
+
+    title_id = if title_present?, do: "#{assigns.id}-title"
+    subtitle_id = if subtitle_present?, do: "#{assigns.id}-subtitle"
+    body_id = if body_present? or inner_present?, do: "#{assigns.id}-description"
+
+    describedby =
+      [subtitle_id, body_id]
+      |> Enum.filter(& &1)
+      |> Enum.join(" ")
+
+    assigns =
+      assigns
+      |> assign(:title_present?, title_present?)
+      |> assign(:subtitle_present?, subtitle_present?)
+      |> assign(:header_present?, header_present?)
+      |> assign(:body_present?, body_present?)
+      |> assign(:inner_present?, inner_present?)
+      |> assign(:title_id, title_id)
+      |> assign(:subtitle_id, subtitle_id)
+      |> assign(:body_id, body_id)
+      |> assign(:describedby, if(describedby == "", do: nil, else: describedby))
+
     ~H"""
     <div
       id={@id}
@@ -144,8 +181,8 @@ defmodule LesComponentsWeb.Components.Modal do
         data-show="true"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={"#{@id}-title"}
-        aria-describedby={"#{@id}-description"}
+        aria-labelledby={@title_id}
+        aria-describedby={@describedby}
       >
         <%= if @close != [] do %>
           <button
@@ -165,23 +202,62 @@ defmodule LesComponentsWeb.Components.Modal do
           </button>
         <% end %>
 
-        <%= if @header != [] do %>
+        <%= if @header_present? or @title_present? or @subtitle_present? do %>
           <div class={[
             "flex flex-col space-y-1.5 p-6 pb-4",
             Map.get(List.first(@header) || %{}, :class, "")
           ]}>
-            {render_slot(@header)}
+            <%= if @header_present? do %>
+              {render_slot(@header)}
+            <% else %>
+              <%= if @title_present? do %>
+                <%= for title <- @title do %>
+                  <h2
+                    id={@title_id}
+                    class={[
+                      "text-lg font-semibold leading-6 text-gray-900 dark:text-gray-100",
+                      title[:class]
+                    ]}
+                  >
+                    {render_slot(title)}
+                  </h2>
+                <% end %>
+              <% end %>
+
+              <%= if @subtitle_present? do %>
+                <%= for subtitle <- @subtitle do %>
+                  <p
+                    id={@subtitle_id}
+                    class={[
+                      "text-sm text-gray-500 dark:text-gray-400",
+                      subtitle[:class]
+                    ]}
+                  >
+                    {render_slot(subtitle)}
+                  </p>
+                <% end %>
+              <% end %>
+            <% end %>
           </div>
         <% end %>
 
-        <%= if @body != [] do %>
-          <div class={[
-            "flex-1 px-6 py-4 overflow-y-auto",
-            "text-sm text-gray-700",
-            "dark:text-gray-300",
-            Map.get(List.first(@body) || %{}, :class, "")
-          ]}>
-            {render_slot(@body)}
+        <%= if @body_present? or @inner_present? do %>
+          <div
+            id={@body_id}
+            class={[
+              "flex-1 px-6 py-4 overflow-y-auto",
+              "text-sm text-gray-700",
+              "dark:text-gray-300",
+              Map.get(List.first(@body) || %{}, :class, "")
+            ]}
+          >
+            <%= if @body_present? do %>
+              {render_slot(@body)}
+            <% end %>
+
+            <%= if @inner_present? do %>
+              {render_slot(@inner_block)}
+            <% end %>
           </div>
         <% end %>
 
@@ -197,6 +273,13 @@ defmodule LesComponentsWeb.Components.Modal do
       </div>
     </div>
     """
+  end
+
+  defp slot_present?(assigns, name) do
+    case Map.get(assigns, name, []) do
+      [_ | _] -> true
+      _ -> false
+    end
   end
 
   # Size-specific classes for modal content
