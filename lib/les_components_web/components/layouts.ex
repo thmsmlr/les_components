@@ -174,16 +174,6 @@ defmodule LesComponentsWeb.Layouts do
       <header class="sticky top-0 z-30 border-b border-base-300 bg-base-100 px-4 py-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3">
-            <.button
-              variant="ghost"
-              size="sm"
-              square
-              icon="hero-bars-3"
-              class="lg:hidden"
-              phx-click={Sheet.open_sheet(@sheet_id, :left)}
-              aria-label="Open documentation navigation"
-            />
-
             <a href={~p"/"} class="flex items-center gap-2">
               <img src={~p"/images/logo.svg"} width="32" height="32" alt="LesComponents" />
               <span class="text-sm font-semibold">LesComponents</span>
