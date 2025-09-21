@@ -499,7 +499,6 @@ defmodule LesComponentsWeb.Components.Modal do
     |> JS.add_class("opacity-0", to: modal)
     |> JS.add_class("pointer-events-none", to: content)
     |> JS.add_class("pointer-events-none", to: modal)
-    |> JS.hide(to: modal, transition: {"transition ease-in duration-200", "", "hidden"})
   end
 
   defp modal_selector(id), do: "##{id}"
