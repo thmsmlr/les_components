@@ -42,7 +42,7 @@ defmodule LesComponentsWeb.Docs.Components.CalloutLive do
                        title="Finish setting up your workspace"
                        description="Invite teammates, connect integrations, and configure SSO to get the most out of your account."
                      >
-                       <:actions>
+                       <:actions class="mt-4 flex flex-nowrap items-center gap-2">
                          <.button size="sm">Invite teammates</.button>
                          <.button variant="outline" size="sm">Browse integrations</.button>
                        </:actions>
@@ -59,7 +59,7 @@ defmodule LesComponentsWeb.Docs.Components.CalloutLive do
                             <.callout inline color="violet" icon_name="hero-sparkles">
                               <:heading>Upgrade to Pro</:heading>
                               <:text>Unlock unlimited projects, private components, and priority support.</:text>
-                              <:actions>
+                              <:actions class="flex flex-nowrap items-center gap-2 justify-start">
                                 <.button size="sm">Start 14-day trial</.button>
                                 <.button variant="outline" size="sm">Compare plans</.button>
                               </:actions>

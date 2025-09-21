@@ -268,7 +268,11 @@ defmodule LesComponentsWeb.Components.Callout do
   slot :icon, doc: "Custom icon slot"
   slot :heading, doc: "Custom heading content"
   slot :text, doc: "Supporting text content"
-  slot :actions, doc: "Call-to-action buttons or links"
+
+  slot :actions, doc: "Call-to-action buttons or links" do
+    attr :class, :string
+  end
+
   slot :controls, doc: "Optional controls such as dismiss buttons or toggles"
   slot :inner_block, doc: "Additional body content", required: false
 
@@ -283,6 +287,8 @@ defmodule LesComponentsWeb.Components.Callout do
     has_actions? = slot_assigned?(assigns.actions)
     has_controls? = slot_assigned?(assigns.controls)
     has_inner_block? = slot_assigned?(assigns.inner_block)
+
+    actions_class_override = actions_slot_class(assigns.actions)
 
     callout_id =
       case assigns[:id] do
@@ -306,6 +312,7 @@ defmodule LesComponentsWeb.Components.Callout do
       |> assign(:dismiss_attrs, dismiss_attrs)
       |> assign(:dismissible?, assigns.dismissible)
       |> assign(:auto_dismiss?, assigns.auto_dismiss)
+      |> assign(:actions_class_override, actions_class_override)
 
     ~H"""
     <section
@@ -382,13 +389,16 @@ defmodule LesComponentsWeb.Components.Callout do
 
         <div
           :if={@inline_actions?}
-          class="flex flex-wrap items-center gap-2 w-full justify-end md:w-auto"
+          class={inline_actions_class(@actions_class_override)}
         >
           {render_slot(@actions)}
         </div>
       </div>
 
-      <div :if={@has_actions? and not @inline_actions?} class="mt-4 flex flex-wrap gap-2">
+      <div
+        :if={@has_actions? and not @inline_actions?}
+        class={stacked_actions_class(@actions_class_override)}
+      >
         {render_slot(@actions)}
       </div>
     </section>
@@ -519,6 +529,25 @@ defmodule LesComponentsWeb.Components.Callout do
     |> to_string()
     |> String.replace("_", "-")
   end
+
+  defp actions_slot_class([]), do: nil
+
+  defp actions_slot_class(actions) do
+    actions
+    |> Enum.find_value(& &1[:class])
+  end
+
+  defp inline_actions_class(nil) do
+    "flex flex-wrap items-center gap-2 w-full justify-end md:w-auto"
+  end
+
+  defp inline_actions_class(class), do: class
+
+  defp stacked_actions_class(nil) do
+    "mt-4 flex w-full flex-wrap justify-end gap-2"
+  end
+
+  defp stacked_actions_class(class), do: class
 
   defp resolve_color(nil, variant), do: Map.fetch!(@variant_colors, variant)
   defp resolve_color(color, _variant) when color in @allowed_colors, do: color
