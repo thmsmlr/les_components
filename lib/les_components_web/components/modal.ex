@@ -78,6 +78,27 @@ defmodule LesComponentsWeb.Components.Modal do
     default: %{},
     doc: "Extra values merged into the event payload when `on_dismiss` is an event name"
 
+  attr :transition, :map,
+    default: %{
+      enter: %{
+        wrapper: %{classes: "ease-out duration-200", from: "opacity-0", to: "opacity-100"},
+        panel: %{
+          classes: "ease-out duration-200",
+          from: "opacity-0 translate-y-2",
+          to: "opacity-100 translate-y-0"
+        }
+      },
+      leave: %{
+        wrapper: %{classes: "ease-in duration-150", from: "opacity-100", to: "opacity-0"},
+        panel: %{
+          classes: "ease-in duration-150",
+          from: "opacity-100 translate-y-0",
+          to: "opacity-0 translate-y-2"
+        }
+      }
+    },
+    doc: "Enter/leave transition classes for backdrop (:wrapper) and panel (:panel)"
+
   attr :class, :string, default: "", doc: "Additional CSS classes for modal content"
   attr :backdrop_class, :string, default: "", doc: "Additional CSS classes for backdrop"
 
@@ -141,6 +162,7 @@ defmodule LesComponentsWeb.Components.Modal do
       |> assign(:subtitle_id, subtitle_id)
       |> assign(:body_id, body_id)
       |> assign(:describedby, if(describedby == "", do: nil, else: describedby))
+      |> assign(:transition, assigns.transition)
       |> assign(:dismiss_click, dismiss_click)
 
     ~H"""

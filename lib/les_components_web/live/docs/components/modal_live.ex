@@ -91,7 +91,7 @@ defmodule LesComponentsWeb.Docs.Components.ModalLive do
                                  <.modal
                                    id="lock-modal"
                                    show={true}
-                                   dismissible?={false}
+                                   backdrop_close={false}
                                    on_dismiss="close_lock_modal"
                                    transition={%{
                                      enter: %{
