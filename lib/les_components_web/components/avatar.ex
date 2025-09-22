@@ -82,7 +82,7 @@ defmodule LesComponentsWeb.Components.Avatar do
 
   def avatar(assigns) do
     ~H"""
-    <span class={["relative inline-block align-middle"]}>
+    <span class={["relative inline-block align-middle shrink-0"]}>
       <%= cond do %>
         <% @src -> %>
           <img
@@ -90,7 +90,7 @@ defmodule LesComponentsWeb.Components.Avatar do
             alt={@alt || ""}
             class={[
               avatar_size_class(@size),
-              "rounded-full object-cover align-top",
+              "rounded-full object-cover align-top aspect-square",
               @class
             ]}
             {@rest}
@@ -99,7 +99,7 @@ defmodule LesComponentsWeb.Components.Avatar do
           <span
             class={[
               avatar_size_class(@size),
-              "inline-flex items-center justify-center rounded-full",
+              "inline-flex items-center justify-center rounded-full aspect-square",
               "bg-gray-100 text-gray-900 font-medium",
               "dark:bg-gray-800 dark:text-gray-100",
               initials_text_class(@size),
@@ -113,7 +113,7 @@ defmodule LesComponentsWeb.Components.Avatar do
           <span
             class={[
               avatar_size_class(@size),
-              "inline-flex items-center justify-center rounded-full",
+              "inline-flex items-center justify-center rounded-full aspect-square",
               "bg-gray-100 text-gray-500",
               "dark:bg-gray-800 dark:text-gray-400",
               @class
@@ -126,7 +126,7 @@ defmodule LesComponentsWeb.Components.Avatar do
           <span
             class={[
               avatar_size_class(@size),
-              "inline-flex items-center justify-center rounded-full",
+              "inline-flex items-center justify-center rounded-full aspect-square",
               "bg-gray-100 text-gray-400",
               "dark:bg-gray-800 dark:text-gray-500",
               @class
@@ -190,12 +190,12 @@ defmodule LesComponentsWeb.Components.Avatar do
 
   # Base avatar styling following shadcn/ui patterns
   # Size-specific container dimensions
-  defp avatar_size_class("xs"), do: "w-6 h-6"
-  defp avatar_size_class("sm"), do: "w-8 h-8"
-  defp avatar_size_class("md"), do: "w-10 h-10"
-  defp avatar_size_class("lg"), do: "w-12 h-12"
-  defp avatar_size_class("xl"), do: "w-16 h-16"
-  defp avatar_size_class("xxl"), do: "w-20 h-20"
+  defp avatar_size_class("xs"), do: "w-6 h-6 shrink-0"
+  defp avatar_size_class("sm"), do: "w-8 h-8 shrink-0"
+  defp avatar_size_class("md"), do: "w-10 h-10 shrink-0"
+  defp avatar_size_class("lg"), do: "w-12 h-12 shrink-0"
+  defp avatar_size_class("xl"), do: "w-16 h-16 shrink-0"
+  defp avatar_size_class("xxl"), do: "w-20 h-20 shrink-0"
 
   # Text sizing for initials
   defp initials_text_class("xs"), do: "text-xs"

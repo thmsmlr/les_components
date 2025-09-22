@@ -68,7 +68,7 @@ defmodule LesComponentsWeb.Components.Popover do
         data-content
         popover="auto"
         class={popover_classes(@placement, @class)}
-        style={"position-area: #{@placement};"}
+        style={popover_style(@placement)}
       >
         {render_slot(@content)}
       </div>
@@ -136,5 +136,16 @@ defmodule LesComponentsWeb.Components.Popover do
     [base_classes, custom_class]
     |> List.flatten()
     |> Enum.reject(&is_nil/1)
+  end
+
+  defp popover_style(placement) do
+    [
+      "margin: 0",
+      "inset: auto",
+      "position-area: #{placement}",
+      "position-try: flip-block, flip-inline"
+    ]
+    |> Enum.join("; ")
+    |> Kernel.<>(";")
   end
 end
