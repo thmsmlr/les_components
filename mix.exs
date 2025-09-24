@@ -32,8 +32,14 @@ defmodule LesComponents.MixProject do
   end
 
   # Specifies which paths to compile per environment.
-  defp elixirc_paths(:test), do: ["lib", "test/support"]
-  defp elixirc_paths(_), do: ["lib"]
+  defp elixirc_paths(:test), do: ["lib", "test/support"] ++ template_elixirc_paths()
+  defp elixirc_paths(_), do: ["lib"] ++ template_elixirc_paths()
+
+  defp template_elixirc_paths do
+    "priv/igniter/components/*/lib"
+    |> Path.wildcard()
+    |> Enum.sort()
+  end
 
   # Specifies your project dependencies.
   #
@@ -41,7 +47,7 @@ defmodule LesComponents.MixProject do
   defp deps do
     [
       {:tidewave, "~> 0.3", only: [:dev]},
-      {:igniter, "~> 0.6", only: [:dev, :test]},
+      {:igniter, "~> 0.6", runtime: false},
       {:phoenix, "~> 1.8.0"},
       {:phoenix_html, "~> 4.1"},
       {:phoenix_live_reload, "~> 1.2", only: :dev},

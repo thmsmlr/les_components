@@ -48,13 +48,15 @@ config :les_components, LesComponentsWeb.Endpoint,
     web_console_logger: true,
     notify: [
       live_view: [
-        ~r"lib/les_components_web/(?:controllers|live|components|router)/?.*\.(ex|heex)$"
+        ~r"lib/les_components_web/(?:controllers|live|components|router)/?.*\.(ex|heex)$",
+        ~r"priv/igniter/components/.*/lib/les_components_web/components/.*\.(ex|heex)$"
       ]
     ],
     patterns: [
       ~r"priv/static/(?!uploads/).*(js|css|png|jpeg|jpg|gif|svg)$",
       ~r"priv/gettext/.*(po)$",
-      ~r"lib/les_components_web/(?:controllers|live|components|router)/?.*\.(ex|heex)$"
+      ~r"lib/les_components_web/(?:controllers|live|components|router)/?.*\.(ex|heex)$",
+      ~r"priv/igniter/components/.*/lib/les_components_web/components/.*\.(ex|heex)$"
     ]
   ]
 
