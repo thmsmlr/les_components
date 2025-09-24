@@ -1,195 +1,67 @@
-# Button Loading: Controlled and Uncontrolled Design Plan
-
-This document proposes a clear API and implementation path for handling both controlled and uncontrolled loading states in `LesComponentsWeb.Components.Button`.
-
-## TL;DR
-- Loading is opt‑in by default: `loading` defaults to `nil` (no loading UI/behavior).
-- Controlled mode: set `loading` to `true` (force spinner/disabled) or `false` (force not loading).
-- Uncontrolled mode: set `loading` to `:auto` to wire the spinner and interactivity to LiveView’s `phx-click-loading` / `phx-submit-loading`.
-- Keep the API minimal (no extra opts for ARIA labels or “disabled while loading”).
-
----
+# Igniter-Based Component Installer Plan
 
 ## Goals
-- Preserve ergonomic, zero-config behavior for LiveView events and forms.
-- Allow explicit, programmatic control when a long‑running task outlives a single `phx-*` event or isn’t tied to one.
-- Keep the API small, predictable, and accessible.
+- Ship a `mix` workflow that lets consumers install individual components (e.g. `les.button`) or pull component bundles directly from a GitHub URL, similar to shadcn/ui.
+- Reuse Igniter's template/patch engine so installations can update existing projects safely (merge config, CSS, JS, LiveView hooks) and stay idempotent.
+- Produce a manifest describing components, their dependencies, and any follow-up instructions so we can validate requests before we touch the filesystem.
 
-## Non-Goals
-- Do not add text‑swap helpers (that’s `phx-disable-with`, which we’ll leave as caller opt‑in via `rest`).
-- Do not introduce JS hooks for loading; rely on LiveView bindings and assigns.
+## Background + Research Takeaways
+- Igniter mix tasks can compose other generators and patch existing files via helpers like `Igniter.compose_task/3`, `Igniter.create_new_elixir_file/3`, and Phoenix-aware utilities such as `Igniter.Libs.Phoenix.add_pipeline/4`. These let us weave new modules, router scopes, configs, and asset changes into downstream apps without hand-editing files.
+- Libraries such as Mishka Chelekom structure their Igniter assets under `priv/...` and call `Igniter.copy_template/4` so reusable component templates can be applied into target projects while respecting Phoenix naming/layout conventions.
+- Igniter installers are just mix tasks (e.g. `<pkg>.install`), so we can hide complexity behind a single `mix les.install ...` command while still supporting dry-run output, grouping, and composition with other Igniter-powered installers.
 
----
+## Proposed Architecture
+- **Component manifest**: Create `priv/components/manifest.json` (or `.exs`) listing canonical component names, target files, dependencies, and optional setup callbacks. Include metadata for docs/snippets and remote source (defaulting to local template).
+- **Igniter templates**: For each component, create assets under `priv/igniter/components/<component>/` containing HEEx modules, docs, CSS fragments, and optional preview wiring. Use Igniter placeholders to inject the host app name, web namespace, and other project-specific data at install time.
+- **Installer Mix task**: Implement `Mix.Tasks.Les.Install` that accepts component names or `--from GitHubURL`. The task should:
+  1. Parse args and resolve requested components (following dependency graph).
+  2. Download/prepare template source. For remote URLs, use `Req` to fetch archive/manifest, cache in `Mix.Project.build_path/igniter_cache`, and unzip.
+  3. Build an Igniter plan: add new component modules, patch `core_components.ex`, inject doc links, add CSS breakdowns, etc.
+  4. Execute Igniter steps with dry-run support (`--dry-run`) and verbose logging for users.
+- **Dependency orchestration**: Resolve transitive dependencies before running Igniter. Validate that existing files are compatible (version info in manifest). Offer `--force` to override conflicts.
+- **Docs + Preview updates**: Extend internal docs/previews so newly installed components can be surfaced. Provide optional `--include-preview` flag to drop LiveStorybook entries.
+- **GitHub source support**: Accept `mix les.install --from https://github.com/org/repo/path?ref=...`. Expect the remote repo to expose a `les_components_manifest.json`. Fetch manifest with `Req`, select requested components, then run the same pipeline.
 
-## API Surface
+## Template Source Strategy
+- **Adopted approach (template-first)**: Treat the Igniter directory as the canonical home for component code. Author each component directly under `priv/igniter/components/<component>/` and load those modules into the Phoenix docs site via runtime compilation so docs/previews and installers always share the same files.
+  - Provide a loader that watches template directories and compiles HEEx/Elixir files into the dev endpoint (e.g. `LesComponents.TemplateLoader`).
+  - During development, Phoenix reloads will pick up edits to the Igniter source thanks to the loader, giving instant feedback for designers.
+  - When running `mix les.install`, the installer simply copies/patches from the same files users see in docs—no export step needed.
+  - Offer a `mix les.template.check` task to ensure template files compile and to surface missing metadata before publishing.
+- **Template anatomy**: Maintain per-component folders with the runtime module (`component.ex`), optional HEEx fragments, shared helper imports, and patch snippets for host integration (e.g. Tailwind, `core_components.ex`). Shared assets live under `priv/igniter/components/_common/` and are referenced via Igniter helpers.
+- **Docs integration**: Update the docs/preview pipeline to reference the Igniter templates and component metadata directly (e.g. reading manifests, executing preview stories from template source). Add guardrails so previews fail fast if a template is missing required slots/assigns.
+- **Release workflow**: Tag templates with semantic version metadata inside the manifest. When cutting releases, run automated checks that render docs, execute preview tests, and dry-run `mix les.install` across fixture apps.
 
-Attrs (new/changed):
-- `loading :: true | false | :auto | nil` (default `nil`)
-  - `true`  → controlled ON (force spinner visible, disable interactivity as appropriate).
-  - `false` → controlled OFF (force not loading; no spinner, normal interactivity unless caller passes `disabled`).
-  - `:auto` → uncontrolled (spinner and interactivity tied to `phx-click-loading` / `phx-submit-loading`).
-  - `nil`   → no loading behavior at all (spinner not rendered; no special classes) — opt‑in by design.
-- `slot :spinner` (optional)
-  - Overrides the default spinner SVG.
-
----
-
-## Behavior
-
-Terminology: “container” means the rendered element (`<button>`, `<a>`, or `<div>`) and its computed classes.
-
-- Uncontrolled (`loading = :auto`)
-  - Spinner: present but hidden by default; revealed with Tailwind variants `phx-click-loading:inline phx-submit-loading:inline`.
-  - Interaction: automatically gated during the loading window via container classes `phx-click-loading:pointer-events-none phx-submit-loading:pointer-events-none`.
-  - Accessibility: rely on visual feedback; do not add `aria-busy` (the window is short and event-scoped).
-- Controlled ON (`loading = true`)
-  - Spinner: forced visible (`inline`, no `phx-*-loading` gating).
-  - Interaction: disabled explicitly.
-    - `<button>`: set `disabled` attribute; add `aria-busy="true"`.
-    - `<a>`/`navigate`/`patch`: set `aria-disabled="true"`, `tabindex="-1"`, and add `pointer-events-none`.
-- Controlled OFF (`loading = false`)
-  - Spinner hidden; no automatic gating. Caller’s explicit `disabled` still applies.
-- No loading (`loading = nil`)
-  - Spinner not rendered; no gating; behaves like a plain button/link.
-
-Content visibility (optional nicety; can land in a follow‑up):
-- We may wrap the label and leading/trailing slots in a `span` with classes:
-  - Uncontrolled: `phx-click-loading:invisible phx-submit-loading:invisible` (prevents layout shift when spinner appears).
-  - Controlled ON: apply `invisible` directly.
-  - Controlled OFF: no change.
-- This is an opt‑in detail we can control internally without new props; if we prefer to expose it, add `content_hide_while_loading :: boolean` (default `false`).
-
-Precedence rules:
-- Caller‑provided `disabled` always disables, regardless of `loading`.
-- In controlled ON, we add disabled/ARIA even if the caller didn’t.
-- For anchors, we cannot add native `disabled`; use `aria-disabled`, `tabindex`, and `pointer-events-none`.
-
----
-
-## Markup/Classes Changes (high level)
-
-Spinner element classes:
-- Base: `size-4 shrink-0 animate-spin`.
-- Visibility by mode:
-  - `:auto` → `hidden phx-click-loading:inline phx-submit-loading:inline`.
-  - `true` → `inline`.
-  - `false` → `hidden`.
-
-Container classes for interaction gating:
-- `:auto` → `phx-click-loading:pointer-events-none phx-submit-loading:pointer-events-none`.
-- `true`  → add `pointer-events-none`; also set `disabled` for `<button>` or `aria-disabled`/`tabindex` for `<a>`.
-
-Accessibility:
-- Controlled ON → `aria-busy="true"`.
-
----
-
+[^alt]: Earlier drafts considered component-first exports or a shared DSL that generates both runtime and template files. Those remain viable fallbacks if the template-first loader proves too burdensome or conflicts with future tooling.
 ## Implementation Steps
+1. **Manifest + utilities**
+   - Define `%LesComponents.Installer.Component{}` struct and helpers for loading local/remote manifests.
+   - Implement dependency resolver and validation (unknown component, cycles, version mismatch).
+2. **Template curation**
+   - Audit each component (e.g. `LesComponentsWeb.Components.Button`) and create matching template directories with HEEx + docs + test assets.
+   - Add shared partials (e.g. styles, icons) to a `common` template folder so we can reuse across installers.
+3. **Igniter pipeline**
+   - Build modules wrapping Igniter DSL (`LesComponents.Installer.Igniter`). Provide helpers like `add_component_module/2`, `patch_core_component/3`, `append_preview/3`.
+   - Ensure tasks update `lib/my_app_web/components/core_components.ex`, `assets/tailwind.config.js`, `assets/css/app.css`, etc., only when deltas are needed.
+4. **Mix task UX**
+   - Implement `Mix.Tasks.Les.Install` with `OptionParser`. Support: `--dry-run`, `--force`, `--from`, `--profile`, `--list`.
+   - `--list` prints available components (local + remote). For remote lists, show version and description from manifest.
+5. **Remote GitHub ingestion**
+   - Use `Req.get/1` to fetch archives or raw manifests. Handle `.zip` or `.tar.gz`. Cache archives locally. Verify checksum/version.
+   - Allow direct install from GitHub repo path by downloading `manifest.json` + template contents (may require hitting GitHub API `archive.zip` URLs).
+6. **Developer experience**
+   - Provide README updates and `mix help les.install` docs.
+   - Ship sample `priv/igniter/components/example` so we can iterate; document how outside contributors can add new components.
 
-1) Attrs and normalization
-- Change/define `attr :loading, :any, default: nil` (accepted values: `true | false | :auto | nil`).
-- Add `slot :spinner` (optional).
-- Normalize to `mode :: :auto | :on | :off | :none`:
-  - `:auto` → `:auto`
-  - `true`  → `:on`
-  - `false` → `:off`
-  - `nil`   → `:none`
+## Testing Strategy
+- **Resolver unit tests**: Ensure manifest parsing, dependency resolution, and error reporting (unknown component, version mismatch) work via pure ExUnit tests.
+- **Mix task integration tests**: Use `MixTest.Case` to run `mix les.install` inside a temporary project. Assert generated files match snapshots (e.g. use `ExUnitTmp` / `tmp_dir`).
+- **Igniter execution tests**: Leverage Igniter test helpers or run against stub project fixtures to assert patches apply cleanly and rerunning is idempotent.
+- **Remote fetch tests**: Use `Bypass` to simulate GitHub responses; validate HTTP errors, checksum validation, and caching logic.
+- **Docs coverage**: Add tests that `--list` prints manifest contents and that help docs render expected usage text.
+- **CI hooks**: Extend existing `mix precommit` pipeline to run installer tests and ensure generated artifacts stay formatted.
 
-2) Class computation
-- Extend `get_loading_classes/1` (or equivalent) to accept `:auto | :on | :off | :none` and return pointer‑event utilities for `:auto` and `:on`.
-
-3) Container attributes
-- When `mode == :on`:
-  - If tag is `<button>`, set `disabled` and `aria-busy`.
-  - If tag is `<a>`/`navigate`/`patch`, set `aria-disabled`, `tabindex="-1"`, and merge `pointer-events-none` into classes.
-
-4) Spinner rendering
-- Prefer the `:spinner` slot if given; else render default SVG.
-- Apply mode-specific visibility classes.
-
-5) Optional: content invisibility
-- Wrap inner content in a `span` and toggle visibility per mode (see “Content visibility”).
-
-6) Docs and examples
-- Update `@doc` examples to show all four states and a custom spinner.
-
-7) Tests (LiveViewTest)
-- Render tests for each tag (`<button>`, external `<a>`, `navigate`, `patch`).
-- Verify spinner visibility by mode via selectors.
-- Verify disabled/aria combinations.
-- Verify uncontrolled behavior toggles with a `phx-click`/`phx-submit` simulation.
-
----
-
-## Examples
-
-Default (no loading):
-```heex
-<.button>Save</.button>
-```
-
-Uncontrolled (opt‑in):
-```heex
-<.button loading={:auto} phx-click="save">Save</.button>
-<.button loading={:auto} type="submit">Save</.button>
-```
-
-Controlled ON:
-```heex
-<.button loading={true}>Save</.button>
-<.button navigate={~p"/users"} loading={true} aria_loading_label="Navigating">Users</.button>
-```
-
-Controlled OFF:
-```heex
-<.button loading={false}>Static</.button>
-```
-
-Custom spinner:
-```heex
-<.button phx-click="save">
-  <:spinner><.icon name="hero-arrow-path" class="size-4 animate-spin" /></:spinner>
-  Save
-  </.button>
-```
-
-Explicitly disabled by caller (wins):
-```heex
-<.button disabled>Save</.button>
-```
-
----
-
-## Backward Compatibility & Migration
-Not applicable. We will not preserve the previous behavior. Call sites must opt‑in by setting `loading`.
-
----
-
-## Accessibility Notes
-- Controlled ON sets `aria-busy="true"` and disables/marks links appropriately.
-
----
-
-## Open Questions for Tweaks
-- Do we want to hide the label/icons while the spinner is visible?
-  - Option A: keep content visible (current behavior) → least surprising.
-  - Option B: hide content with `invisible` to avoid visual duplication; add `content_hide_while_loading` (default `false`).
-- Do we want an explicit `loading_icon` attr as a shorthand alternative to the `:spinner` slot?
-- For `navigate`/`patch`, should we also add a tiny `delay-75` class to make the spinner noticeable on fast routes?
-
----
-
-## Acceptance Checklist
-- New attrs/slot compiled and dialyzed.
-- Button renders correctly for all tag variants.
-- Spinner visibility matches the mode.
-- Disabled/ARIA semantics validated across tags.
-- No breaking changes for existing `loading` usage.
-- Module docs updated with examples.
-
----
-
-## Rollout
-- Implement behind a single PR.
-- Update docs/live examples under `lib/les_components_web/live/docs/components/button_live.ex`.
-- Run `mix precommit` and fix any pending issues.
+## Developer Experience Notes
+- Implement a dev-only loader that compiles modules directly from `priv/igniter/components` so code reloading reflects template edits instantly.
+- Expose `mix les.diff COMPONENT` and `mix les.template.check` helpers for previewing installer changes and validating template metadata before release.
+- Document contributor workflow: build components under the template tree, add manifest entries, run the check task, and ensure docs previews render from the same files.
