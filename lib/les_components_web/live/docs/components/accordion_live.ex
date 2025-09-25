@@ -153,7 +153,7 @@ defmodule LesComponentsWeb.Docs.Components.AccordionLive do
           <h1 class="text-4xl font-bold text-gray-900 mb-4">Accordion</h1>
           <p class="text-lg text-gray-600 mb-6">
             A vertically stacked set of interactive headings that each reveal an associated section of content.
-            Built with native HTML5 details/summary elements and styled with Tailwind CSS only.
+            Built with accessible button + panel markup and animated entirely with Tailwind CSS classes plus a lightweight hook.
           </p>
         </div>
 

@@ -2,13 +2,15 @@ defmodule LesComponentsWeb.Components.Accordion do
   use Phoenix.Component
 
   alias Phoenix.LiveView
+  import LesComponentsWeb.CoreComponents, only: [icon: 1]
 
   @doc """
   Renders an accordion component with shadcn/ui styling.
 
-  This component uses native HTML5 details/summary elements for accessibility.
-  Uses only Tailwind CSS classes - no custom CSS or JavaScript required.
-  Set `type: :multiple` to allow more than one section to stay open.
+  The accordion uses buttons and region panels for accessible semantics plus a
+  JavaScript hook to drive height animations. Set `type: :multiple` to allow
+  more than one section to stay open and `animation_duration` to tweak the
+  transition speed in milliseconds.
 
   ## Examples
 
@@ -34,6 +36,10 @@ defmodule LesComponentsWeb.Components.Accordion do
     values: [:single, :multiple],
     doc: "Accordion expansion type"
 
+  attr :animation_duration, :integer,
+    default: 200,
+    doc: "Transition duration in milliseconds"
+
   attr :rest, :global, doc: "Additional HTML attributes"
 
   slot :inner_block, required: true, doc: "Accordion items"
@@ -44,119 +50,189 @@ defmodule LesComponentsWeb.Components.Accordion do
       id={@id}
       class={["accordion", @class]}
       data-accordion-type={@type}
+      data-animation-duration={@animation_duration}
       phx-hook=".Accordion"
       {@rest}
     >
       {render_slot(@inner_block)}
       <script :type={LiveView.ColocatedHook} name=".Accordion">
+        const toMilliseconds = (value, fallback) => {
+          const parsed = parseInt(value, 10);
+          return Number.isNaN(parsed) ? fallback : parsed;
+        };
+
+        const setExpandedState = (item, expanded) => {
+          item.dataset.expandedState = expanded ? "true" : "false";
+          item.toggleAttribute("data-expanded", expanded);
+        };
+
+        const uniqueId = () => {
+          if (typeof crypto !== "undefined" && crypto.randomUUID) {
+            return crypto.randomUUID();
+          }
+          return `accordion-${Math.random().toString(36).slice(2, 11)}`;
+        };
+
         export default {
           mounted() {
             this.single = this.el.dataset.accordionType !== "multiple";
-            this.details = Array.from(
-              this.el.querySelectorAll("details[data-accordion-item]")
-            );
+            this.duration = toMilliseconds(this.el.dataset.animationDuration, 200);
+            this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+            this.handleTriggerClick = this.handleTriggerClick.bind(this);
+            this.state = new Map();
 
-            this.details.forEach((detail) => this.prepareDetail(detail));
+            this.el.style.setProperty("--accordion-duration", `${this.duration}ms`);
 
-            this.handleToggle = (event) => {
-              const detail = event.target;
-              if (!this.details.includes(detail)) return;
-
-              if (this.single && detail.open) {
-                this.details.forEach((other) => {
-                  if (other !== detail && other.open) {
-                    other.open = false;
-                  }
-                });
-              }
-
-              this.animateDetail(detail, detail.open);
-            };
-
-            this.el.addEventListener("toggle", this.handleToggle, true);
+            const items = Array.from(this.el.querySelectorAll("[data-accordion-item]"));
+            items.forEach((item) => this.prepareItem(item));
           },
 
           destroyed() {
-            if (this.handleToggle) {
-              this.el.removeEventListener("toggle", this.handleToggle, true);
-            }
-            this.details = [];
+            this.state.forEach((entry) => {
+              const { trigger } = entry;
+              trigger.removeEventListener("click", this.handleTriggerClick);
+              this.clearTransition(entry);
+            });
+            this.state.clear();
           },
 
-          prepareDetail(detail) {
-            const content = detail.querySelector("[data-accordion-content]");
-            if (!content) return;
+          prepareItem(item) {
+            const trigger = item.querySelector("[data-accordion-trigger]");
+            const panel = item.querySelector("[data-accordion-panel]");
+            if (!trigger || !panel) return;
 
-            const computedDisplay = window.getComputedStyle(content).display;
-            content.dataset.accordionDisplay =
-              computedDisplay === "none" ? "block" : computedDisplay;
+            const base = item.dataset.value || uniqueId();
+            const prefix = this.el.id || "accordion";
+            const triggerId = `${prefix}-${base}-trigger`;
+            const panelId = `${prefix}-${base}-panel`;
 
-            content.style.overflow = "hidden";
-            content.style.transitionProperty = "height, opacity";
-            content.style.transitionDuration = "200ms";
-            content.style.transitionTimingFunction = "ease";
-            content.style.willChange = "height";
+            trigger.id = triggerId;
+            panel.id = panelId;
+            trigger.setAttribute("aria-controls", panelId);
+            panel.setAttribute("aria-labelledby", triggerId);
 
-            const display = content.dataset.accordionDisplay || "block";
-            content.style.display = display;
-            content.style.pointerEvents = detail.open ? "auto" : "none";
+            this.state.set(item, { trigger, panel, cancel: null });
 
-            if (detail.open) {
-              content.style.opacity = "1";
-              content.style.height = `${content.scrollHeight}px`;
-              requestAnimationFrame(() => {
-                content.style.height = "auto";
-              });
-            } else {
-              content.style.opacity = "0";
-              content.style.height = "0px";
+            trigger.addEventListener("click", this.handleTriggerClick);
+            if (!trigger.hasAttribute("aria-expanded")) {
+              trigger.setAttribute("aria-expanded", "false");
+            }
+
+            panel.style.overflow = "hidden";
+            panel.style.transitionProperty = "height";
+            panel.style.transitionTimingFunction = "ease";
+            panel.style.transitionDuration = `${this.duration}ms`;
+
+            const initiallyOpen = item.dataset.open === "true";
+            this.setExpanded(item, initiallyOpen, { immediate: true });
+          },
+
+          handleTriggerClick(event) {
+            const item = event.currentTarget.closest("[data-accordion-item]");
+            if (!item) return;
+
+            const expanded = item.dataset.expandedState === "true";
+            this.setExpanded(item, !expanded);
+          },
+
+          clearTransition(entry) {
+            if (entry.cancel) {
+              entry.cancel();
+              entry.cancel = null;
             }
           },
 
-          animateDetail(detail, opening) {
-            const content = detail.querySelector("[data-accordion-content]");
-            if (!content) return;
+          registerTransition(entry, panel, finish) {
+            this.clearTransition(entry);
 
-            const finish = () => {
-              if (opening) {
-                content.style.height = "auto";
-                content.style.pointerEvents = "auto";
-              }
-              if (!opening) {
-                content.style.pointerEvents = "none";
-                content.style.display = "";
-              }
-              content.removeEventListener("transitionend", finish);
+            const onEnd = (event) => {
+              if (event.target !== panel) return;
+              cleanup();
+              finish();
             };
 
-            const forceReflow = () => content.getBoundingClientRect();
-            const display = content.dataset.accordionDisplay || "block";
-            content.style.display = display;
+            const timeout = window.setTimeout(() => {
+              cleanup();
+              finish();
+            }, this.duration + 50);
 
-            if (opening) {
-              content.style.pointerEvents = "auto";
-              content.style.height = "auto";
-              const targetHeight = content.scrollHeight;
-              content.style.height = "0px";
-              content.style.opacity = "0";
-              forceReflow();
+            const cleanup = () => {
+              panel.removeEventListener("transitionend", onEnd);
+              window.clearTimeout(timeout);
+              entry.cancel = null;
+            };
+
+            entry.cancel = cleanup;
+            panel.addEventListener("transitionend", onEnd);
+          },
+
+          setExpanded(item, expand, options = {}) {
+            const entry = this.state.get(item);
+            if (!entry) return;
+
+            const { trigger, panel } = entry;
+            const immediate = options.immediate || this.prefersReducedMotion.matches;
+
+            this.clearTransition(entry);
+
+            if (expand) {
+              if (this.single) {
+                this.state.forEach((_value, other) => {
+                  if (other !== item) this.setExpanded(other, false);
+                });
+              }
+
+              trigger.setAttribute("aria-expanded", "true");
+              panel.setAttribute("aria-hidden", "false");
+              panel.removeAttribute("hidden");
+              setExpandedState(item, true);
+
+              if (immediate) {
+                panel.style.height = "auto";
+                item.dataset.open = "true";
+                return;
+              }
+
+              panel.style.height = `${panel.scrollHeight}px`;
+              panel.getBoundingClientRect();
+              panel.style.height = "0px";
+              const targetHeight = panel.scrollHeight;
               requestAnimationFrame(() => {
-                content.style.height = `${targetHeight}px`;
-                content.style.opacity = "1";
+                panel.style.height = `${targetHeight}px`;
+              });
+
+              this.registerTransition(entry, panel, () => {
+                panel.style.height = "auto";
               });
             } else {
-              content.style.pointerEvents = "none";
-              const startHeight = content.scrollHeight;
-              content.style.height = `${startHeight}px`;
-              content.style.opacity = "1";
-              forceReflow();
-              requestAnimationFrame(() => {
-                content.style.height = "0px";
-                content.style.opacity = "0";
-              });
+              trigger.setAttribute("aria-expanded", "false");
+              panel.setAttribute("aria-hidden", "true");
+              setExpandedState(item, false);
+
+              if (immediate) {
+                panel.style.height = "0px";
+                panel.setAttribute("hidden", "true");
+                item.dataset.open = "false";
+                return;
+              }
+
+              const startHeight = panel.scrollHeight;
+              if (startHeight === 0) {
+                panel.style.height = "0px";
+                panel.setAttribute("hidden", "true");
+              } else {
+                panel.style.height = `${startHeight}px`;
+                panel.getBoundingClientRect();
+                panel.style.height = "0px";
+
+                this.registerTransition(entry, panel, () => {
+                  panel.setAttribute("hidden", "true");
+                  panel.style.height = "0px";
+                });
+              }
             }
 
-            content.addEventListener("transitionend", finish, { once: true });
+            item.dataset.open = expand ? "true" : "false";
           }
         }
       </script>
@@ -167,7 +243,8 @@ defmodule LesComponentsWeb.Components.Accordion do
   @doc """
   Renders an accordion item container.
 
-  Uses HTML5 details/summary for native accessibility and functionality.
+  Each item renders a button trigger with an associated panel that the hook
+  animates open or closed.
 
   ## Examples
 
@@ -192,31 +269,42 @@ defmodule LesComponentsWeb.Components.Accordion do
 
   def accordion_item(assigns) do
     ~H"""
-    <details
+    <div
       class={[
-        "border-b border-gray-200 dark:border-gray-700 group",
+        "border-b border-gray-200 dark:border-gray-700 group/accordion-item",
         @class
       ]}
       data-accordion-item
       data-value={@value}
-      open={@open}
+      data-open={@open}
       {@rest}
     >
-      <summary
-        class="flex w-full items-center justify-between py-4 font-medium text-left transition-all cursor-pointer list-none hover:underline focus:outline-none [&::-webkit-details-marker]:hidden"
+      <button
+        type="button"
+        class="flex w-full cursor-pointer items-center justify-between py-4 text-left text-sm font-medium text-foreground transition-all hover:underline focus-visible:outline-none"
+        aria-expanded={@open}
         data-accordion-trigger
       >
-        <span class="text-sm">{render_slot(@trigger)}</span>
+        <span class="pr-6">{render_slot(@trigger)}</span>
         <span
-          class="hero-chevron-down h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
+          class="flex h-4 w-4 shrink-0 items-center justify-center text-foreground-soft transition-transform duration-[var(--accordion-duration,200ms)] group-data-expanded/accordion-item:rotate-180"
           aria-hidden="true"
         >
+          <.icon name="hero-chevron-down" class="h-4 w-4" />
         </span>
-      </summary>
-      <div class="pb-4 pt-0" data-accordion-content>
-        {render_slot(@inner_block)}
+      </button>
+      <div
+        class="w-full overflow-hidden transition-[height] duration-[var(--accordion-duration,200ms)]"
+        role="region"
+        aria-hidden={!@open}
+        data-accordion-panel
+        hidden={!@open}
+      >
+        <div class="pb-4 pt-0 text-sm text-foreground-soft">
+          {render_slot(@inner_block)}
+        </div>
       </div>
-    </details>
+    </div>
     """
   end
 end
