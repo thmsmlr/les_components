@@ -1,6 +1,8 @@
 defmodule LesComponentsWeb.Components.Accordion do
   use Phoenix.Component
 
+  alias Phoenix.LiveView
+
   @doc """
   Renders an accordion component with shadcn/ui styling.
 
@@ -25,14 +27,50 @@ defmodule LesComponentsWeb.Components.Accordion do
   """
   attr :id, :string, required: true, doc: "Unique identifier for the accordion"
   attr :class, :string, default: "", doc: "Additional CSS classes"
+
+  attr :type, :atom,
+    default: :single,
+    values: [:single, :multiple],
+    doc: "Accordion expansion type"
+
   attr :rest, :global, doc: "Additional HTML attributes"
 
   slot :inner_block, required: true, doc: "Accordion items"
 
   def accordion(assigns) do
     ~H"""
-    <div id={@id} class={["accordion", @class]} {@rest}>
+    <div
+      id={@id}
+      class={["accordion", @class]}
+      data-accordion-type={@type}
+      phx-hook=".Accordion"
+      {@rest}
+    >
       {render_slot(@inner_block)}
+      <script :type={LiveView.ColocatedHook} name=".Accordion">
+        export default {
+          mounted() {
+            const type = this.el.dataset.accordionType;
+            if (type !== "single") return;
+
+            this.handleToggle = (event) => {
+              const target = event.target;
+              if (target?.tagName !== "DETAILS" || !target.open) return;
+
+              this.el.querySelectorAll("details[open]").forEach((details) => {
+                if (details !== target) details.removeAttribute("open");
+              });
+            };
+
+            this.el.addEventListener("toggle", this.handleToggle, true);
+          },
+
+          destroyed() {
+            if (!this.handleToggle) return;
+            this.el.removeEventListener("toggle", this.handleToggle, true);
+          }
+        }
+      </script>
     </div>
     """
   end
@@ -76,7 +114,7 @@ defmodule LesComponentsWeb.Components.Accordion do
       {@rest}
     >
       <summary
-        class="flex w-full items-center justify-between py-4 font-medium text-left transition-all cursor-pointer list-none hover:underline focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 [&::-webkit-details-marker]:hidden"
+        class="flex w-full items-center justify-between py-4 font-medium text-left transition-all cursor-pointer list-none hover:underline focus:outline-none [&::-webkit-details-marker]:hidden"
         data-accordion-trigger
       >
         <span class="text-sm">{render_slot(@trigger)}</span>

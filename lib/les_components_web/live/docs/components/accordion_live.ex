@@ -31,7 +31,7 @@ defmodule LesComponentsWeb.Docs.Components.AccordionLive do
                    <div class="space-y-8">
                      <div>
                        <h4 class="text-sm font-medium text-gray-700 mb-3">Multiple Items</h4>
-                       <.accordion id="multiple-accordion">
+                       <.accordion id="multiple-accordion" type={:multiple}>
                          <.accordion_item value="multi-1">
                            <:trigger>First item</:trigger>
                            Multiple items can be open simultaneously.
