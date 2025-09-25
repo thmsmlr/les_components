@@ -8,6 +8,7 @@ defmodule LesComponentsWeb.Components.Accordion do
 
   This component uses native HTML5 details/summary elements for accessibility.
   Uses only Tailwind CSS classes - no custom CSS or JavaScript required.
+  Set `type: :multiple` to allow more than one section to stay open.
 
   ## Examples
 
@@ -50,24 +51,95 @@ defmodule LesComponentsWeb.Components.Accordion do
       <script :type={LiveView.ColocatedHook} name=".Accordion">
         export default {
           mounted() {
-            const type = this.el.dataset.accordionType;
-            if (type !== "single") return;
+            this.single = this.el.dataset.accordionType !== "multiple";
+            this.details = Array.from(
+              this.el.querySelectorAll("details[data-accordion-item]")
+            );
+
+            this.details.forEach((detail) => this.prepareDetail(detail));
 
             this.handleToggle = (event) => {
-              const target = event.target;
-              if (target?.tagName !== "DETAILS" || !target.open) return;
+              const detail = event.target;
+              if (!this.details.includes(detail)) return;
 
-              this.el.querySelectorAll("details[open]").forEach((details) => {
-                if (details !== target) details.removeAttribute("open");
-              });
+              if (this.single && detail.open) {
+                this.details.forEach((other) => {
+                  if (other !== detail && other.open) {
+                    other.open = false;
+                  }
+                });
+              }
+
+              this.animateDetail(detail, detail.open);
             };
 
             this.el.addEventListener("toggle", this.handleToggle, true);
           },
 
           destroyed() {
-            if (!this.handleToggle) return;
-            this.el.removeEventListener("toggle", this.handleToggle, true);
+            if (this.handleToggle) {
+              this.el.removeEventListener("toggle", this.handleToggle, true);
+            }
+            this.details = [];
+          },
+
+          prepareDetail(detail) {
+            const content = detail.querySelector("[data-accordion-content]");
+            if (!content) return;
+
+            content.style.overflow = "hidden";
+            content.style.transitionProperty = "height, opacity";
+            content.style.transitionDuration = "200ms";
+            content.style.transitionTimingFunction = "ease";
+            content.style.willChange = "height";
+
+            if (detail.open) {
+              content.style.opacity = "1";
+              content.style.height = `${content.scrollHeight}px`;
+              requestAnimationFrame(() => {
+                content.style.height = "auto";
+              });
+            } else {
+              content.style.opacity = "0";
+              content.style.height = "0px";
+            }
+          },
+
+          animateDetail(detail, opening) {
+            const content = detail.querySelector("[data-accordion-content]");
+            if (!content) return;
+
+            const finish = () => {
+              if (opening) {
+                content.style.height = "auto";
+              }
+              content.removeEventListener("transitionend", finish);
+            };
+
+            const forceReflow = () => content.getBoundingClientRect();
+
+            if (opening) {
+              content.style.height = "auto";
+              const targetHeight = content.scrollHeight;
+              content.style.height = "0px";
+              content.style.opacity = "0";
+              forceReflow();
+              requestAnimationFrame(() => {
+                content.style.height = `${targetHeight}px`;
+                content.style.opacity = "1";
+              });
+            } else {
+              const startHeight = content.scrollHeight;
+              content.style.height = `${startHeight}px`;
+              content.style.opacity = "1";
+              forceReflow();
+              requestAnimationFrame(() => {
+                content.style.height = "0px";
+                content.style.opacity = "0";
+              });
+            }
+
+            content.addEventListener("transitionend", finish, { once: true });
           }
         }
       </script>
@@ -124,7 +196,7 @@ defmodule LesComponentsWeb.Components.Accordion do
         >
         </span>
       </summary>
-      <div class="pb-4 pt-0">
+      <div class="pb-4 pt-0" data-accordion-content>
         {render_slot(@inner_block)}
       </div>
     </details>
