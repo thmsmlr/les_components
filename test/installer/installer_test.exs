@@ -5,35 +5,40 @@ defmodule LesComponents.InstallerTest do
   alias Igniter.Project.Module, as: ProjectModule
   alias Igniter.Test, as: IgniterTest
 
-  test "installs every component manifest into a fresh Phoenix project" do
-    app_name = :installer_test
-    manifests = LesComponents.Installer.list()
+  @manifests LesComponents.Installer.list()
 
-    assert manifests != [], "expected at least one component manifest to be available"
+  test "manifests are available" do
+    assert @manifests != [], "expected at least one component manifest to be available"
+  end
 
-    Enum.each(manifests, fn manifest ->
-      base = IgniterTest.phx_test_project(app_name: app_name)
-      base_paths = Map.keys(base.rewrite.sources)
+  for manifest <- @manifests do
+    describe "install #{manifest.name}" do
+      test "writes component files" do
+        app_name = :installer_test
+        base = IgniterTest.phx_test_project(app_name: app_name)
+        base_paths = Map.keys(base.rewrite.sources)
 
-      {:ok, igniter, meta} =
-        base
-        |> LesComponents.Installer.install([manifest.name], force: true)
-        |> IgniterTest.apply_igniter()
+        {:ok, igniter, meta} =
+          base
+          |> LesComponents.Installer.install([unquote(manifest.name)], force: true)
+          |> IgniterTest.apply_igniter()
 
-      assert meta.warnings == [], "installer emitted unexpected warnings for #{manifest.name}"
+        assert meta.warnings == [],
+               "installer emitted unexpected warnings for #{unquote(manifest.name)}"
 
-      expected_paths =
-        manifest.files
-        |> Enum.map(&expected_target_path(&1, igniter, manifest))
+        expected_paths =
+          unquote(Macro.escape(manifest.files))
+          |> Enum.map(&expected_target_path(&1, igniter, unquote(Macro.escape(manifest))))
 
-      Enum.each(expected_paths, fn expected_path ->
-        assert Map.has_key?(igniter.rewrite.sources, expected_path),
-               "expected #{manifest.name} install to materialize #{expected_path}"
+        Enum.each(expected_paths, fn expected_path ->
+          assert Map.has_key?(igniter.rewrite.sources, expected_path),
+                 "expected #{unquote(manifest.name)} install to materialize #{expected_path}"
 
-        refute expected_path in base_paths,
-               "expected #{manifest.name} install to create new file #{expected_path}, but it already existed"
-      end)
-    end)
+          refute expected_path in base_paths,
+                 "expected #{unquote(manifest.name)} install to create new file #{expected_path}, but it already existed"
+        end)
+      end
+    end
   end
 
   defp expected_target_path(file, igniter, manifest) do
