@@ -1,101 +1,205 @@
-# Component Migration Plan
+# Component Migration Playbook
 
-This document outlines the repeatable steps for moving Igniter component templates out of
-`priv/igniter/components/<component>` and co-locating them with their runtime Phoenix
-modules under `lib/les_components_web/components/<component>/`.
+This playbook breaks down the exact work required to migrate each existing component to
+our new Igniter manifest layout. Follow the **Global Migration Steps** once for every
+component listed in **Component Checklists**. Avatar has already been migrated and serves
+as the canonical example (`lib/les_components_web/components/avatar/`). Core support files
+such as `core_components.ex`, `preview.ex`, and everything inside `components/layouts/`
+stay where they are and do **not** receive manifests.
 
-The initial Avatar migration established the new layout and accompanying automated tests;
-future component migrations should follow the process below to remain consistent and to
-keep the installer working end-to-end.
+## Global Migration Steps (repeat for each component)
 
-## Prerequisites
-
-- Ensure you have `mix` tooling available and that `mix deps.get` has been run.
-- Familiarize yourself with `LesComponents.Installer` and the new test in
-  `test/installer/installer_test.exs` so you understand how manifests are discovered and
-  validated.
-- Confirm you are working from a clean git state before starting a new component
-  migration.
-
-## Migration Steps (per component)
-
-1. **Identify the legacy files**
-   - Legacy structure lives at `priv/igniter/components/<component>/`.
-   - Typical files include:
-     - `component.exs` manifest
+1. **Create the co-located directory**
+   - Path: `lib/les_components_web/components/<component>/`
+   - Contents:
+     - `manifest.exs`
      - `README.md`
-     - Runtime source files under `lib/les_components_web/components/...`
+     - Any component-specific assets (optional, e.g., JS/CSS templates)
 
-2. **Create the new component directory**
-   - Create `lib/les_components_web/components/<component>/` if it does not exist.
-   - This directory will contain:
-     - `manifest.exs` (renamed manifest)
-     - `README.md` (updated documentation)
-     - Any auxiliary files you want packaged with the component (optional).
-
-3. **Move the runtime module into `lib/`**
-   - If the component module only existed under `priv/`, move it to
-     `lib/les_components_web/components/<component>.ex` (same location used by the app at
-     runtime).
-   - Update module references to ensure the code still compiles after the move.
-
-4. **Update the manifest**
-   - Rename `component.exs` to `manifest.exs` as you copy it into the new directory.
-   - Ensure each file entry includes `source: :project` (or another explicit source if
-     required). Example:
-     - `%{path: "lib/les_components_web/components/button.ex", type: :elixir, source: :project}`
-   - Adjust any paths or metadata as necessary.
-
-5. **Refresh the README**
-   - Rewrite `README.md` to mention the new location (`lib/les_components_web/components/...`).
-   - Document any manual follow-up steps an installer user should perform.
-
-6. **Clean up the legacy directory**
-   - Remove the now-empty `priv/igniter/components/<component>/` directory once files have
-     been moved and references updated.
-
-7. **Verify installer output manually (optional but recommended)**
-   - From the project root, create a scratch Phoenix app to exercise the installer:
-     ```bash
-     mix phx.new tmp/<component>_install_app --no-ecto --install
+2. **Author `manifest.exs`**
+   - Base structure:
+     ```elixir
+     %{
+       name: "<component>",
+       label: "<Human Label>",
+       module: "LesComponentsWeb.Components.<ComponentModule>",
+       version: "0.1.0",
+       description: "One-line description of the component",
+       dependencies: [],
+       files: [
+         %{path: "lib/les_components_web/components/<component>.ex", type: :elixir, source: :project}
+       ],
+       previews: [
+         %{live_view: "LesComponentsWeb.Docs.Components.<Component>Live"}
+       ],
+       tags: ["ui"],
+       license: "MIT"
+     }
      ```
-   - Inside the scratch app, add `{ :les_components, path: "../..", runtime: false }` to
-     `mix.exs`, run `mix deps.get`, then execute:
-     ```bash
-     mix les.install <component> --yes
-     ```
-   - Confirm generated files and imports look correct. Remove the scratch app when done.
+   - Add additional `files` entries for any supporting code (HEEx partials, CSS, etc.).
+   - Use `source: :project` so the installer copies the canonical file from the repo.
 
-8. **Run automation**
+3. **Write `README.md`**
+   - Mention that the runtime module lives at
+     `lib/les_components_web/components/<component>.ex`.
+   - Outline any manual follow-up required after installation.
+   - Include the standard scratch-installation verification snippet:
+     ```
+     mix les.install <component> --dry-run
+     ```
+
+4. **Remove legacy template directory** (if it exists)
+   - Delete `priv/igniter/components/<component>/` once files have been moved.
+
+5. **Run validation**
    - `mix format`
    - `mix test`
    - `mix precommit`
-   - The parameterized installer test will automatically pick up the new manifest and
-     ensure it installs cleanly.
+   - The parameterized installer regression (`test/installer/installer_test.exs`) will
+     automatically pick up the new manifest.
 
-9. **Review and commit**
-   - Check `git status` to ensure only the expected files changed.
-   - Commit with a message like `"Co-locate <component> manifest"`.
+6. **Manual smoke test (recommended)**
+   - Generate a scratch Phoenix app under `tmp/<component>_install_app`.
+   - Add `{ :les_components, path: "../..", runtime: false }` to its `mix.exs`.
+   - Run `mix deps.get` and `mix les.install <component> --yes`.
+   - Inspect generated files, then remove the scratch project.
 
-## Post-Migration Clean-up (after all components are moved)
+7. **Commit**
+   - Use a message like `"Co-locate <component> manifest"`.
 
-- Once every component has been migrated and legacy directories are empty, consider
-  removing the `priv/igniter/components/` root and the fallback path inside
+## Component Checklists
+
+Mark items complete as you migrate each component. `Runtime Module` and `Docs LiveView`
+are provided to save lookup time while authoring manifests.
+
+### Accordion
+- [ ] Directory: `lib/les_components_web/components/accordion/`
+- [ ] Manifest points to `lib/les_components_web/components/accordion.ex`
+- [ ] README created/updated
+- [ ] Scratch install (`mix les.install accordion --yes`) verified
+- Runtime Module: `lib/les_components_web/components/accordion.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/accordion_live.ex`
+
+### Badge
+- [ ] Directory: `lib/les_components_web/components/badge/`
+- [ ] Manifest points to `lib/les_components_web/components/badge.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install badge --yes`)
+- Runtime Module: `lib/les_components_web/components/badge.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/badge_live.ex`
+
+### Breadcrumb
+- [ ] Directory: `lib/les_components_web/components/breadcrumb/`
+- [ ] Manifest points to `lib/les_components_web/components/breadcrumb.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install breadcrumb --yes`)
+- Runtime Module: `lib/les_components_web/components/breadcrumb.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/breadcrumb_live.ex`
+
+### Button
+- [ ] Directory: `lib/les_components_web/components/button/`
+- [ ] Manifest points to `lib/les_components_web/components/button.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install button --yes`)
+- Runtime Module: `lib/les_components_web/components/button.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/button_live.ex`
+
+### Callout
+- [ ] Directory: `lib/les_components_web/components/callout/`
+- [ ] Manifest points to `lib/les_components_web/components/callout.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install callout --yes`)
+- Runtime Module: `lib/les_components_web/components/callout.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/callout_live.ex`
+
+### Card
+- [ ] Directory: `lib/les_components_web/components/card/`
+- [ ] Manifest points to `lib/les_components_web/components/card.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install card --yes`)
+- Runtime Module: `lib/les_components_web/components/card.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/card_live.ex`
+
+### Dropdown
+- [ ] Directory: `lib/les_components_web/components/dropdown/`
+- [ ] Manifest points to `lib/les_components_web/components/dropdown.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install dropdown --yes`)
+- Runtime Module: `lib/les_components_web/components/dropdown.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/dropdown_live.ex`
+
+### Input
+- [ ] Directory: `lib/les_components_web/components/input/`
+- [ ] Manifest points to `lib/les_components_web/components/input.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install input --yes`)
+- Runtime Module: `lib/les_components_web/components/input.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/input_live.ex`
+
+### Loading
+- [ ] Directory: `lib/les_components_web/components/loading/`
+- [ ] Manifest points to `lib/les_components_web/components/loading.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install loading --yes`)
+- Runtime Module: `lib/les_components_web/components/loading.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/loading_live.ex`
+
+### Modal
+- [ ] Directory: `lib/les_components_web/components/modal/`
+- [ ] Manifest points to `lib/les_components_web/components/modal.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install modal --yes`)
+- Runtime Module: `lib/les_components_web/components/modal.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/modal_live.ex`
+
+### Popover
+- [ ] Directory: `lib/les_components_web/components/popover/`
+- [ ] Manifest points to `lib/les_components_web/components/popover.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install popover --yes`)
+- Runtime Module: `lib/les_components_web/components/popover.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/popover_live.ex`
+
+### Separator
+- [ ] Directory: `lib/les_components_web/components/separator/`
+- [ ] Manifest points to `lib/les_components_web/components/separator.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install separator --yes`)
+- Runtime Module: `lib/les_components_web/components/separator.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/separator_live.ex`
+
+### Sheet
+- [ ] Directory: `lib/les_components_web/components/sheet/`
+- [ ] Manifest points to `lib/les_components_web/components/sheet.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install sheet --yes`)
+- Runtime Module: `lib/les_components_web/components/sheet.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/sheet_live.ex`
+
+### Tabs
+- [ ] Directory: `lib/les_components_web/components/tabs/`
+- [ ] Manifest points to `lib/les_components_web/components/tabs.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install tabs --yes`)
+- Runtime Module: `lib/les_components_web/components/tabs.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/tabs_live.ex`
+
+### Tooltip
+- [ ] Directory: `lib/les_components_web/components/tooltip/`
+- [ ] Manifest points to `lib/les_components_web/components/tooltip.ex`
+- [ ] README created/updated
+- [ ] Scratch install verified (`mix les.install tooltip --yes`)
+- Runtime Module: `lib/les_components_web/components/tooltip.ex`
+- Docs LiveView: `lib/les_components_web/live/docs/components/tooltip_live.ex`
+
+## After All Components Are Migrated
+
+- Remove the legacy `priv/igniter/components/` directory and drop the fallback path from
   `LesComponents.Installer.@component_roots`.
-- Update documentation (`README.md`, `AGENTS.md`, etc.) to reflect that all components now
-  live under `lib/les_components_web/components/`.
+- Update public docs (`README.md`, `AGENTS.md`, site docs) to mention the new structure.
+- Consider adding additional automation (e.g. CI check) to ensure every component has a
+  co-located `manifest.exs` and README present.
 
-## Notes for Automation
-
-- The installer test is safe to run concurrently across agents because each test spins up
-  an isolated Igniter project; no shared filesystem state is modified.
-- When multiple agents work on different components simultaneously, ensure they create
-  uniquely named scratch Phoenix apps under `tmp/` to avoid collisions (e.g., include the
-  component name in the directory).
-- If a component uses additional assets (CSS, JS, etc.), include those files in the new
-  component directory and add corresponding `files` entries with the correct `source`
-  specification.
-
-By following these steps for each component, we keep the project structure consistent and
-maintain confidence that the installer continues to generate working code for all
-available components.
+This playbook is designed so multiple agents can pick up different components in
+parallel. Stick to the checklist, run the automation suite, and the installer regression
+will keep us honest.
