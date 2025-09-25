@@ -6,7 +6,7 @@
   description: "Flexible avatar with image, initials, status, and notification support.",
   dependencies: [],
   files: [
-    %{path: "lib/les_components_web/components/avatar.ex", type: :elixir}
+    %{path: "lib/les_components_web/components/avatar.ex", type: :elixir, source: :project}
   ],
   previews: [
     %{live_view: "LesComponentsWeb.Docs.Components.AvatarLive"}

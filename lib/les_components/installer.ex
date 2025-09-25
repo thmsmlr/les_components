@@ -2,21 +2,27 @@ defmodule LesComponents.Installer do
   @moduledoc """
   Generic Igniter-powered installer for Les Components templates.
 
-  Components live under `priv/igniter/components/<name>` with a `component.exs`
-  manifest that describes the module to generate and any metadata required for
-  installation. This module composes the install steps needed for each
-  component, ensuring installs remain idempotent and easy to extend.
+  Components live beside their Phoenix modules under
+  `lib/les_components_web/components/<name>/manifest.exs` (with legacy support
+  for `priv/igniter/components/<name>/component.exs`). Each manifest describes
+  the files to generate and any metadata required for installation. This module
+  composes the install steps needed for each component, ensuring installs remain
+  idempotent and easy to extend.
   """
 
   alias Igniter.Libs.Phoenix
   alias Igniter.Project.Module, as: ProjectModule
   alias Rewrite.Source
 
-  @components_root Path.expand("../../priv/igniter/components", __DIR__)
+  @project_root Path.expand("../..", __DIR__)
+  @component_roots [
+    Path.expand("../../lib/les_components_web/components", __DIR__),
+    Path.expand("../../priv/igniter/components", __DIR__)
+  ]
 
   @type manifest :: map()
 
-  @doc "Returns all component manifests discovered under priv/igniter/components."
+  @doc "Returns all component manifests discovered under the configured component roots."
   @spec list() :: [manifest()]
   def list do
     component_paths()
@@ -67,6 +73,7 @@ defmodule LesComponents.Installer do
 
   defp install_component(igniter, manifest, component_dir, opts) do
     web_module = Phoenix.web_module(igniter)
+
     component_module =
       manifest.module
       |> module_string()
@@ -103,7 +110,27 @@ defmodule LesComponents.Installer do
   end
 
   defp copy_file(igniter, manifest, component_dir, file, _component_module, web_module, options) do
-    source_path = Path.join(component_dir, file.path)
+    source_path =
+      case Map.get(file, :source, :component_dir) do
+        :component_dir ->
+          Path.join(component_dir, file.path)
+
+        :project ->
+          Path.join(@project_root, file.path)
+
+        {:project, relative} ->
+          Path.join(@project_root, relative)
+
+        {:component_dir, relative} ->
+          Path.join(component_dir, relative)
+
+        other when is_binary(other) ->
+          Path.expand(other, @project_root)
+
+        other ->
+          raise ArgumentError,
+                "Unsupported source #{inspect(other)} for component file #{inspect(file.path)}"
+      end
 
     unless File.exists?(source_path) do
       raise "Missing template file #{source_path}"
@@ -179,9 +206,14 @@ defmodule LesComponents.Installer do
 
         Regex.match?(regex, content) ->
           new_content =
-            Regex.replace(regex, content, fn match, indent ->
-              match <> "\n" <> indent <> import_line
-            end, global: false)
+            Regex.replace(
+              regex,
+              content,
+              fn match, indent ->
+                match <> "\n" <> indent <> import_line
+              end,
+              global: false
+            )
 
           Igniter.update_source(source, igniter, :content, new_content)
 
@@ -206,17 +238,33 @@ defmodule LesComponents.Installer do
   defp overwrite_mode(_), do: :error
 
   defp component_paths do
-    @components_root
-    |> Path.join("*")
-    |> Path.wildcard()
-    |> Enum.filter(&File.dir?/1)
+    @component_roots
+    |> Enum.flat_map(fn root ->
+      root
+      |> Path.join("*")
+      |> Path.wildcard()
+      |> Enum.filter(&component_dir?/1)
+    end)
+    |> Enum.uniq()
+  end
+
+  defp component_dir?(path) do
+    File.dir?(path) && manifest_path(path)
+  end
+
+  defp manifest_path(path) do
+    cond do
+      File.regular?(Path.join(path, "manifest.exs")) -> Path.join(path, "manifest.exs")
+      File.regular?(Path.join(path, "component.exs")) -> Path.join(path, "component.exs")
+      true -> nil
+    end
   end
 
   defp load_manifest!(component_path) do
-    component_path
-    |> Path.join("component.exs")
-    |> Code.eval_file()
-    |> elem(0)
+    case manifest_path(component_path) do
+      nil -> raise "Missing manifest.exs/component.exs in #{component_path}"
+      manifest -> manifest |> Code.eval_file() |> elem(0)
+    end
   end
 
   defp find_manifest(name) do
