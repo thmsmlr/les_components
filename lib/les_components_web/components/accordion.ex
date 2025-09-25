@@ -87,11 +87,19 @@ defmodule LesComponentsWeb.Components.Accordion do
             const content = detail.querySelector("[data-accordion-content]");
             if (!content) return;
 
+            const computedDisplay = window.getComputedStyle(content).display;
+            content.dataset.accordionDisplay =
+              computedDisplay === "none" ? "block" : computedDisplay;
+
             content.style.overflow = "hidden";
             content.style.transitionProperty = "height, opacity";
             content.style.transitionDuration = "200ms";
             content.style.transitionTimingFunction = "ease";
             content.style.willChange = "height";
+
+            const display = content.dataset.accordionDisplay || "block";
+            content.style.display = display;
+            content.style.pointerEvents = detail.open ? "auto" : "none";
 
             if (detail.open) {
               content.style.opacity = "1";
@@ -112,13 +120,21 @@ defmodule LesComponentsWeb.Components.Accordion do
             const finish = () => {
               if (opening) {
                 content.style.height = "auto";
+                content.style.pointerEvents = "auto";
+              }
+              if (!opening) {
+                content.style.pointerEvents = "none";
+                content.style.display = "";
               }
               content.removeEventListener("transitionend", finish);
             };
 
             const forceReflow = () => content.getBoundingClientRect();
+            const display = content.dataset.accordionDisplay || "block";
+            content.style.display = display;
 
             if (opening) {
+              content.style.pointerEvents = "auto";
               content.style.height = "auto";
               const targetHeight = content.scrollHeight;
               content.style.height = "0px";
@@ -129,6 +145,7 @@ defmodule LesComponentsWeb.Components.Accordion do
                 content.style.opacity = "1";
               });
             } else {
+              content.style.pointerEvents = "none";
               const startHeight = content.scrollHeight;
               content.style.height = `${startHeight}px`;
               content.style.opacity = "1";
